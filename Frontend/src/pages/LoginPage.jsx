@@ -16,11 +16,11 @@ const LoginPage = () => {
       });
 
       if (response.data) {
+        localStorage.setItem("Users", JSON.stringify(response.data.user));
         toast.success("Login successful");
         navigate('/Courses')
         window.location.reload()
       }
-      localStorage.setItem("Users", JSON.stringify(response.data.user));
     } catch (err) {
       if (err.response) {
         toast.error("Invalid credentials", err.response.data.message);
@@ -30,7 +30,7 @@ const LoginPage = () => {
   };
 
   const onError = (errors) => {
-    Object.values.forEach(error => {
+    Object.values(errors).forEach(error => {
       toast.error(error.message)
     });
   }
@@ -62,13 +62,13 @@ const LoginPage = () => {
 
             <div className="relative">
               <input
-                type="text"
+                type="password"
                 className="w-full p-3 rounded-md bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-green-500 transition-all duration-300 ease-in-out"
                 placeholder="Enter your password"
 
                 {...register('password', {
                   required: "Password is required",
-                  minLength: { value: 2, message: "Password must be minimum 8 character long " }
+
                 })}
               />
               <div className="absolute top-0 right-0 text-gray-400 mt-3 mr-3 text-sm">
@@ -91,6 +91,9 @@ const LoginPage = () => {
                   Sign Up
                 </a>
               </p>
+            </div>
+            <div className="text-center mt-4">
+              <a href="/forgetPassword" className="text-green-400">Change your known password</a>
             </div>
           </form>
 

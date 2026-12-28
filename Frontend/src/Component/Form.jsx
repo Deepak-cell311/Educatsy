@@ -28,7 +28,7 @@ const Form = ({
           loginpage && (
             <>
               <p className='form-detail-para'>Don&apos;t have account ? Create Account <a className='text-green-800' style={{ textDecoration: "none", textAlign: "center" }} href="/signup">Signup</a><br />
-              <a className='form-detail-para text-decoration-none' href="/forgetPassword">Forgot password</a></p>
+              <a className='form-detail-para text-decoration-none' href="/forgetPassword">Change your known password</a></p>
             </>
           )
         }

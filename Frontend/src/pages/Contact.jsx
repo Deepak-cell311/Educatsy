@@ -1,5 +1,4 @@
 import React, { useEffect } from "react";
-import Button from "../Component/Button";
 import { useAuth } from "../context/authprovider";
 import axios from "axios";
 import toast from 'react-hot-toast';

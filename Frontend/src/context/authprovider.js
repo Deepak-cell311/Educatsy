@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export const AuthContext = createContext();
@@ -8,7 +8,17 @@ export default function Authprovider({ children }) {
 
      const [authUser, setAuthUser] = useState(() => {
           const storedUser = localStorage.getItem("Users");
-          return storedUser ? JSON.parse(storedUser) : null;
+          try {
+               if (!storedUser) return null;
+               const { _id, username, email } = JSON.parse(storedUser);
+               if (!_id || !username || !email) throw new Error("Invalid account");
+               const publicUser = { _id, username, email };
+               localStorage.setItem("Users", JSON.stringify(publicUser));
+               return publicUser;
+          } catch (_error) {
+               localStorage.removeItem("Users");
+               return null;
+          }
      });
 
 
@@ -18,9 +28,7 @@ export default function Authprovider({ children }) {
           navigate('/login');
      };
      
-     useEffect(() => {
-          console.log("AuthProvider - authUser:", authUser);
-      }, [authUser]);
+
       
 
      return (

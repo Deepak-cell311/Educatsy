@@ -1,6 +1,5 @@
 
 import React from 'react';
-import Form from '../Component/Form';
 import { useForm } from 'react-hook-form';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
@@ -25,9 +24,9 @@ const RegisterPage = () => {
 
       if (response.data) {
         toast.success("Signup successful");
+        localStorage.removeItem("Users");
         navigate('/login'); // Redirect to login page
       }
-      localStorage.setItem("Users", JSON.stringify(response.data.user));
     } catch (err) {
       if (err.response) {
         toast.error(err.response.data.message);
@@ -36,7 +35,7 @@ const RegisterPage = () => {
   };
 
   const onError = (errors) => {
-    Object.values.forEach(error => {
+    Object.values(errors).forEach(error => {
       toast.error(error.message)
     });
   }
@@ -86,7 +85,8 @@ const RegisterPage = () => {
 
               {...register('password', {
                 required: "Password is required",
-                minLength: { value: 2, message: "Password must be minimum 8 character long " }
+                minLength: { value: 12, message: "Use at least 12 characters" },
+                validate: value => new TextEncoder().encode(value).length <= 72 || "Password must be at most 72 UTF-8 bytes"
               })}
             />
             <div className="absolute top-0 right-0 text-gray-400 mt-3 mr-3 text-sm">

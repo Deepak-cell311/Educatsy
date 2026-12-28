@@ -15,7 +15,6 @@ const Authentication = () => {
         navigate('/login')
     }
 
-    console.log("Authentication component - authUser:", authUser);
 
     return (
         <>

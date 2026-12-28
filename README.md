@@ -123,3 +123,12 @@ Contributions to Educatsy are welcome!
 
 If you have any bug reports, feature requests, or suggestions, please open an issue or submit a pull request.
 
+
+## Account password safety (security update)
+
+- The old `POST /api/user/reset-password` endpoint is retired and returns HTTP 410 without updating an account.
+- `POST /api/user/change-password` requires `email`, `currentPassword` and `newPassword`. The current bcrypt hash is verified before an atomic conditional update; missing/incorrect credentials cannot change a password. The old `/forgetPassword` frontend URL now explicitly shows a change-password form, **not** forgotten-password recovery.
+- New passwords require at least 12 characters and at most 72 UTF-8 bytes (bcrypt limit). Existing shorter passwords can still sign in; longer-than-72-byte legacy passwords are rejected rather than truncated. Signup/login return only account ID, username and email, never the password hash. Case-sensitive email lookup remains unchanged.
+- Deploy backend first, then rebuild frontend from source; never deploy the historical tracked `Frontend/build` directory as updated security evidence. Verify HTTP 410 on the old route and run fictional-account tests on a disposable/staging database before serving the new frontend. Do not probe real accounts. Review genuine previously exposed credentials for rotation, and prior signup response hash exposure for account remediation.
+- Local checks: `cd Backend && npm ci && npm test`, then `cd ../Frontend && npm ci && CI=true npm test -- --watchAll=false --runInBand && CI=true npm run build`. Backend tests mount the actual Express user router with a model double and real bcrypt. Frontend route/component tests use mocked network responses. Neither is evidence of a deployed fix.
+- Remaining limitations: no verified email recovery, no backend-issued session/token or server-side course access, no rate-limit policy, no real production MongoDB tests. Browser local storage is convenience UI state only, not authorization. Treat this as a portfolio application, not a hardened production authentication service.

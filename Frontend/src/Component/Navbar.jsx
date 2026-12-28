@@ -1,22 +1,13 @@
 import React from "react"
-import { Link } from "react-router-dom"
-import { useState, useEffect } from "react"
-import { useAuth } from "../context/authprovider"
-import Logout from "./Logout"
-import { Container, Nav, Navbar } from 'react-bootstrap';
+import { useEffect } from "react"
 
 function NavBar() {
 
-     const {authUser} = useAuth()
 
-     const [isDarkMode, setIsDarkMode] = useState(true);
 
-     const handleToggleDarkMode = () => {
-          setIsDarkMode(!isDarkMode);
-     };
      useEffect(() => {
-          document.body.classList.toggle('dark', isDarkMode);
-     }, [isDarkMode]);
+          document.body.classList.toggle('dark', true);
+     }, []);
      return (
           <>
                {/* <Navbar expand="lg" className="text-white fs-1 fixed-top transparent" bg="dark" > */}
