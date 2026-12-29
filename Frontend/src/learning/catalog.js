@@ -4,7 +4,7 @@ export const courses = [
     category: "DevOps",
     title: "Linux & DevOps Foundations",
     level: "Beginner",
-    color: "teal",
+    color: "navy",
     symbol: "⌘",
     description:
       "Learn the terminal, permissions, and how to keep applications healthy.",

@@ -21,39 +21,50 @@ function Logo() {
 function Header() {
   const { authUser, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const { pathname, search } = useLocation();
+  const mobileToggle = useRef(null);
+  const current = pathname.toLowerCase();
+  const inProgress = new URLSearchParams(search).get("view") === "progress";
+  const routes = [
+    { to: "/", label: "Home", active: current === "/" || current === "/home" },
+    { to: "/explore", label: "Explore", active: (current === "/explore" && !inProgress) || current.startsWith("/learn/") },
+    { to: "/explore?view=progress", label: "My learning", active: current === "/explore" && inProgress },
+    { to: "/support", label: "AI Assist", active: current === "/support" },
+    { to: "/Courses", label: "Video courses", active: current === "/courses" },
+  ];
+  useEffect(() => setOpen(false), [pathname, search]);
+  const close = () => setOpen(false);
+  const onKeyDown = event => {
+    if (event.key === "Escape" && open) {
+      close();
+      mobileToggle.current?.focus();
+    }
+  };
   return (
-    <header className="al-header">
+    <header className="al-header" onKeyDown={onKeyDown}>
       <div className="al-wrap al-nav">
         <Logo />
-        <button
-          className="al-menu"
-          aria-label="Toggle navigation"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          ☰
+        <button ref={mobileToggle} className="al-menu" type="button"
+          aria-label={open ? "Close navigation" : "Open navigation"}
+          aria-controls="al-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            {open ? <path d="m6 6 12 12M18 6 6 18"/> : <path d="M4 6h16M4 12h16M4 18h16"/>}
+          </svg>
         </button>
-        <nav className={open ? "al-nav-links open" : "al-nav-links"}>
-          <Link to="/explore">Explore courses</Link>
-          <Link to="/explore?view=progress">My learning</Link>
-          <Link to="/support">AI help</Link>
-          <Link to="/Courses">Existing courses</Link>
-        </nav>
-        <div className="al-account">
-          {authUser ? (
-            <button className="al-button al-outline" onClick={logout}>
-              Sign out
-            </button>
-          ) : (
-            <>
-              <Link to="/login" className="al-signin">
-                Sign in
-              </Link>
-              <Link to="/signup" className="al-button">
-                Get started
-              </Link>
-            </>
-          )}
+        <div id="al-navigation" className={open ? "al-nav-panel open" : "al-nav-panel"}>
+          <nav aria-label="Main navigation" className="al-nav-links">
+            {routes.map(route => <Link key={route.to} to={route.to} aria-current={route.active ? "page" : undefined} onClick={close}>{route.label}</Link>)}
+          </nav>
+          <div className="al-account">
+            {authUser ? (
+              <button className="al-button al-outline" onClick={() => { close(); logout(); }}>Sign out</button>
+            ) : (
+              <>
+                <Link to="/login" className="al-signin" onClick={close}>Sign in</Link>
+                <Link to="/signup" className="al-button" onClick={close}>Get started</Link>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </header>

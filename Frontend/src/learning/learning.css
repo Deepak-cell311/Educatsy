@@ -1,11 +1,11 @@
 .al-app {
-  --ink: #142b2b;
-  --muted: #526963;
-  --green: #146b56;
-  --pale: #e5f3ea;
-  --line: #dbe5df;
+  --ink: #172541;
+  --muted: #536582;
+  --primary: #345bd6;
+  --pale: #e9efff;
+  --line: #dbe3f0;
   min-height: 100vh;
-  background: #fcfdfb;
+  background: #fcfdff;
   color: var(--ink);
   font:
     16px/1.55 system-ui,
@@ -67,7 +67,7 @@
   white-space: nowrap;
 }
 .al-logo > span > span {
-  color: #16896c;
+  color: #4264e7;
 }
 .al-logo small {
   display: block;
@@ -78,7 +78,7 @@
   margin-top: 7px;
 }
 .al-logo-mark {
-  background: #17684f;
+  background: #294ed1;
   color: #fff;
   display: grid;
   place-items: center;
@@ -99,7 +99,7 @@
 }
 .al-nav-links a:hover,
 .al-signin:hover {
-  color: var(--green);
+  color: var(--primary);
 }
 .al-account {
   display: flex;
@@ -112,9 +112,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--green);
+  background: var(--primary);
   color: white !important;
-  border: 1px solid var(--green);
+  border: 1px solid var(--primary);
   border-radius: 10px;
   padding: 11px 18px;
   font-size: 14px !important;
@@ -123,11 +123,11 @@
   min-height: 44px;
 }
 .al-button:hover {
-  background: #0c5142;
+  background: #1d3f91;
 }
 .al-outline {
   background: transparent;
-  color: var(--green) !important;
+  color: var(--primary) !important;
 }
 .al-outline:hover {
   background: var(--pale);
@@ -149,7 +149,7 @@
 .al-pill {
   display: inline-block;
   background: var(--pale);
-  color: var(--green);
+  color: var(--primary);
   padding: 6px 12px;
   border-radius: 30px;
   font-size: 11px;
@@ -165,7 +165,7 @@
   color: var(--ink);
 }
 .al-hero h1 em {
-  color: #17846b;
+  color: #4163dd;
   font-style: normal;
 }
 .al-hero p {
@@ -192,15 +192,15 @@
   font-weight: 600;
 }
 .al-hero-graphic {
-  background: #183c34;
-  color: #f8fff8;
+  background: #172957;
+  color: #f8fbff;
   padding: 26px;
   border-radius: 28px;
-  box-shadow: 0 22px 52px #173b3426;
+  box-shadow: 0 22px 52px #1b316426;
   overflow: hidden;
   background-image: radial-gradient(
     ellipse at 85% 0%,
-    #2e8066 0%,
+    #3857b1 0%,
     transparent 58%
   );
 }
@@ -211,10 +211,10 @@
   align-items: center;
   font-size: 11px;
   letter-spacing: 1px;
-  color: #b7dccd;
+  color: #bcd0ff;
 }
 .al-dot {
-  color: #96f0ad;
+  color: #abc6ff;
 }
 .al-graphic-title {
   display: flex;
@@ -227,7 +227,7 @@
 }
 .al-graphic-title small {
   font-size: 10px;
-  color: #b7dccd;
+  color: #bcd0ff;
   letter-spacing: 1px;
   font-weight: 700;
 }
@@ -236,8 +236,8 @@
   letter-spacing: -0.6px;
 }
 .al-graphic-icon {
-  background: #a9edc2;
-  color: #153d31;
+  background: #c3d6ff;
+  color: #18316b;
   border-radius: 15px;
   width: 52px;
   height: 52px;
@@ -257,11 +257,11 @@
 }
 .al-mini > span:first-child {
   font-weight: 800;
-  color: #a9edc2;
+  color: #c3d6ff;
 }
 .al-mini > span:last-child {
   margin-left: auto;
-  color: #a9edc2;
+  color: #c3d6ff;
 }
 .al-mini div {
   display: grid;
@@ -271,7 +271,7 @@
   font-size: 14px;
 }
 .al-mini small {
-  color: #c4dfd7;
+  color: #c7d6fa;
   font-size: 12px;
 }
 .al-graphic-bottom {
@@ -280,20 +280,20 @@
   font-size: 12px;
 }
 .al-band {
-  background: #e8f4eb;
-  border-block: 1px solid #d9e9de;
+  background: #eef3ff;
+  border-block: 1px solid #dce5f8;
 }
 .al-band .al-wrap {
   display: flex;
   justify-content: space-between;
   gap: 16px;
   padding: 18px 0;
-  color: #355b4d;
+  color: #364c80;
   font-size: 14px;
   font-weight: 600;
 }
 .al-band b {
-  color: #14906b;
+  color: #3c60df;
 }
 .al-catalog {
   padding: 58px 0;
@@ -301,7 +301,7 @@
 .al-kicker {
   font-size: 12px !important;
   letter-spacing: 1.5px;
-  color: #177456;
+  color: #345bd6;
   font-weight: 800;
   margin: 0 0 9px;
 }
@@ -342,9 +342,9 @@
   font-weight: 600;
 }
 .al-filters button[aria-pressed="true"] {
-  background: var(--green);
+  background: var(--primary);
   color: #fff;
-  border-color: var(--green);
+  border-color: var(--primary);
 }
 .al-search {
   display: flex;
@@ -358,7 +358,7 @@
 }
 .al-search span {
   font-size: 24px;
-  color: var(--green);
+  color: var(--primary);
 }
 .al-search input {
   width: 100%;
@@ -384,7 +384,7 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 5px 18px #254c310a;
+  box-shadow: 0 5px 18px #263e690a;
 }
 .al-card-art {
   display: flex;
@@ -407,9 +407,9 @@
   border-radius: 50%;
   pointer-events: none;
 }
-.al-card-art.teal {
-  background: #123e37;
-  color: #d5f8e1;
+.al-card-art.navy {
+  background: #172a62;
+  color: #dce8ff;
 }
 .al-card-art.violet {
   background: #473867;
@@ -443,7 +443,7 @@
 }
 .al-free {
   margin-left: auto;
-  color: #147450;
+  color: #3054b8;
   background: var(--pale);
   padding: 3px 8px;
   border-radius: 20px;
@@ -463,14 +463,14 @@
 }
 .al-progress {
   height: 6px;
-  background: #e8eeeb;
+  background: #e8edf6;
   border-radius: 6px;
   overflow: hidden;
   margin: 17px 0 10px;
 }
 .al-progress span {
   height: 100%;
-  background: #228768;
+  background: #4869e6;
   display: block;
 }
 .al-card-footer {
@@ -482,7 +482,7 @@
   color: var(--muted);
 }
 .al-card-footer a {
-  color: var(--green);
+  color: var(--primary);
   font-weight: 800;
 }
 .al-empty {
@@ -504,7 +504,7 @@
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: 20px;
-  box-shadow: 0 8px 30px #183c340c;
+  box-shadow: 0 8px 30px #192e5d0c;
   min-width: 0;
 }
 .al-assistant-heading {
@@ -517,8 +517,8 @@
 .al-bot {
   display: grid;
   place-items: center;
-  background: #dcf2e5;
-  color: var(--green);
+  background: #e5edff;
+  color: var(--primary);
   width: 46px;
   height: 46px;
   border-radius: 14px;
@@ -551,7 +551,7 @@
   margin: 0;
 }
 .al-reply {
-  background: #f1f6f3;
+  background: #f1f4fb;
   border-radius: 4px 12px 12px 12px;
 }
 .al-reply p {
@@ -559,12 +559,12 @@
   line-height: 1.55;
 }
 .al-reply a {
-  color: var(--green);
+  color: var(--primary);
   font-weight: 700;
   font-size: 13px;
 }
 .al-question {
-  background: #1a725b;
+  background: #345bd6;
   color: white;
   align-self: flex-end;
   max-width: 90%;
@@ -646,7 +646,7 @@
 }
 .al-lesson-menu button.active {
   background: var(--pale);
-  color: var(--green);
+  color: var(--primary);
   font-weight: 700;
 }
 .al-lesson-menu button span {
@@ -658,12 +658,12 @@
 }
 .al-lesson-text {
   line-height: 1.8;
-  color: #344b43;
+  color: #3c4e70;
 }
 .al-quiz {
   margin-top: 25px;
   padding: 22px;
-  background: #f3f8f4;
+  background: #f3f6ff;
   border-radius: 12px;
 }
 .al-quiz h3 {
@@ -683,8 +683,8 @@
   color: var(--ink);
 }
 .al-quiz button.correct {
-  border-color: #198754;
-  background: #d8f1dd;
+  border-color: #365bd9;
+  background: #e2eaff;
 }
 .al-quiz button.incorrect {
   border-color: #a14232;
@@ -695,12 +695,12 @@
 }
 .al-back {
   display: inline-block;
-  color: var(--green) !important;
+  color: var(--primary) !important;
   font-size: 14px;
   margin-bottom: 22px;
 }
 .al-footer {
-  background: #edf4ef;
+  background: #eef2fa;
   border-top: 1px solid var(--line);
   margin-top: auto;
 }
@@ -900,4 +900,23 @@
   .al-assistant-heading h2 {
     font-size: 20px;
   }
+}
+
+/* One navigation hierarchy on desktop and mobile, with route awareness. */
+.al-nav-panel { display:flex; align-items:center; justify-content:flex-end; gap:24px; flex:1; min-width:0; }
+.al-nav-panel .al-nav-links { margin-left:0; gap:6px; display:flex; white-space:nowrap; }
+.al-nav-panel .al-nav-links a { padding:10px 12px; border-radius:8px; font-size:14px; }
+.al-nav-panel .al-nav-links a[aria-current="page"] { background:var(--pale); color:var(--primary); font-weight:800; }
+.al-nav-panel .al-account { flex-shrink:0; }
+@media (max-width: 1000px) {
+  .al-nav { flex-wrap:wrap; min-height:70px; justify-content:space-between; gap:12px; padding:12px 0; }
+  .al-nav .al-logo { margin-right:auto; }
+  .al-nav .al-menu { display:grid; place-items:center; width:44px; height:44px; margin:0; padding:8px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--ink); }
+  .al-nav-panel { display:none; flex-basis:100%; border-top:1px solid var(--line); padding:10px 0 6px; }
+  .al-nav-panel.open { display:flex; flex-direction:column; align-items:stretch; gap:10px; }
+  .al-nav-panel .al-nav-links { display:flex; flex-direction:column; align-items:stretch; gap:4px; width:100%; padding:0; }
+  .al-nav-panel .al-nav-links a { padding:12px; min-height:44px; font-size:15px; }
+  .al-nav-panel .al-account { width:100%; margin:0; gap:14px; justify-content:flex-end; padding:10px 0; border-top:1px solid var(--line); }
+  .al-nav-panel .al-signin { padding:12px; font-size:14px; }
+  .al-nav-panel .al-account .al-button { padding:10px 18px; font-size:14px!important; }
 }

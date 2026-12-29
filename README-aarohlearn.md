@@ -84,3 +84,7 @@ The test starts a disposable loopback-only static server with the same known
 SPA paths, blocks external network requests, verifies desktop/mobile workflows,
 and saves synthetic screenshots. This tests the actual browser bundle, not
 the Vercel routing service or the existing backend.
+
+### Visual identity update
+The starter UI uses navy, cobalt, white and warm amber rather than green. Existing legacy account screens are not part of this scoped redesign yet.
+The redesigned top navigation has an explicit Home/Explore/My learning/AI Assist/video courses structure, route-aware active state, and a mobile menu including account actions. Escape and route selection close the mobile menu; keyboard focus is preserved on Escape.

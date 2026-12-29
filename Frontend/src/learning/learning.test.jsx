@@ -77,3 +77,18 @@ test("my learning lists only paths with completed lessons", () => {
   expect(screen.getByText("Linux & DevOps Foundations")).toBeVisible();
   expect(screen.queryByText("Modern Web Development")).not.toBeInTheDocument();
 });
+
+test("navigation highlights the current route and closes on selection or Escape", () => {
+  open("/explore?view=progress");
+  expect(screen.getByRole("link", {name:"My learning"})).toHaveAttribute("aria-current","page");
+  expect(screen.getByRole("link", {name:"Explore"})).not.toHaveAttribute("aria-current");
+  const toggle=screen.getByRole("button", {name:"Open navigation"});
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded","true");
+  fireEvent.keyDown(toggle,{key:"Escape"});
+  expect(toggle).toHaveAttribute("aria-expanded","false");
+  fireEvent.click(toggle);
+  fireEvent.click(screen.getByRole("link",{name:"AI Assist"}));
+  expect(screen.getByRole("link",{name:"AI Assist"})).toHaveAttribute("aria-current","page");
+  expect(screen.getByRole("button",{name:"Open navigation"})).toHaveAttribute("aria-expanded","false");
+});

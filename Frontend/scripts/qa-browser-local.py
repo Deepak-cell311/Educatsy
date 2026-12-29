@@ -35,6 +35,20 @@ with sync_playwright() as p:
    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'viewport overflow'
   page.goto(url);page.get_by_role('heading',name='Small lessons. Big career moves.').wait_for()
   overflow()
+  if width <= 1000:
+   toggle=page.get_by_role("button",name="Open navigation")
+   assert toggle.is_visible()
+   toggle.click()
+   assert page.get_by_role("navigation",name="Main navigation").is_visible()
+   page.keyboard.press("Escape")
+   assert not page.get_by_role("navigation",name="Main navigation").is_visible()
+   toggle.click()
+   page.get_by_role("navigation",name="Main navigation").get_by_role("link",name="AI Assist").click()
+   page.get_by_role("heading",name="How can we help?").wait_for()
+   assert not page.get_by_role("navigation",name="Main navigation").is_visible()
+   page.goto(url)
+  else:
+   assert page.get_by_role("navigation",name="Main navigation").get_by_role("link",name="Home").get_attribute("aria-current") == "page"
   page.screenshot(path=str(out/f'AarohLearn-home-{width}.png'),full_page=True)
   page.get_by_role('link',name='Explore free paths').click()
   assert page.get_by_role('status').inner_text()=='3 learning paths'
