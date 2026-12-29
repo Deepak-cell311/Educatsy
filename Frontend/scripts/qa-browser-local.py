@@ -1,0 +1,68 @@
+import argparse
+import http.server, threading, re
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+parser = argparse.ArgumentParser(description='Run local-only frontend smoke with a disposable HTTP server')
+parser.add_argument('--build-dir', type=Path, required=True)
+parser.add_argument('--chromium', required=True)
+parser.add_argument('--screenshots', type=Path, required=True)
+args = parser.parse_args()
+root = args.build_dir.resolve()
+assert (root / 'index.html').is_file(), 'Build index.html missing'
+class Handler(http.server.SimpleHTTPRequestHandler):
+ def __init__(self,*a,**kw): super().__init__(*a,directory=str(root),**kw)
+ def do_GET(self):
+  route=self.path.split('?')[0]
+  if route in ('/explore','/support','/home','/Home','/Courses','/login','/signup','/forgetPassword','/About','/Contact') or re.match(r'^/(learn|course)/[^/]+$',route): self.path='/index.html'
+  return super().do_GET()
+ def log_message(self,*a): pass
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url='http://127.0.0.1:'+str(server.server_port)
+out=args.screenshots.resolve();out.mkdir(parents=True,exist_ok=True)
+with sync_playwright() as p:
+ browser=p.chromium.launch(executable_path=args.chromium,args=['--no-sandbox'])
+ for width,height in [(1440,900),(390,844)]:
+  context=browser.new_context(viewport={'width':width,'height':height})
+  external=[]
+  def route(r):
+   if r.request.url.startswith(url+'/'): r.continue_()
+   else: external.append(r.request.url.split('/')[2]);r.abort()
+  context.route('**/*',route)
+  page=context.new_page()
+  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  def overflow():
+   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'viewport overflow'
+  page.goto(url);page.get_by_role('heading',name='Small lessons. Big career moves.').wait_for()
+  overflow()
+  page.screenshot(path=str(out/f'AarohLearn-home-{width}.png'),full_page=True)
+  page.get_by_role('link',name='Explore free paths').click()
+  assert page.get_by_role('status').inner_text()=='3 learning paths'
+  page.get_by_role('button',name='DevOps',exact=True).click()
+  assert page.get_by_role('status').inner_text()=='1 learning path'
+  page.get_by_role('searchbox',name='Search courses').fill('qwerty')
+  page.get_by_text('No matching paths.',exact=False).wait_for()
+  page.get_by_role('searchbox',name='Search courses').fill('')
+  page.get_by_role('link',name='Start learning').click()
+  page.get_by_role('heading',name='Paths and files').wait_for()
+  page.get_by_role('button',name='chmod',exact=True).click()
+  assert page.get_by_role('button',name='Mark complete').is_disabled()
+  page.get_by_role('button',name='pwd',exact=True).click();page.get_by_role('button',name='Mark complete').click()
+  page.get_by_role('button',name='Lesson completed ✓').wait_for()
+  page.reload();page.get_by_role('button',name='Lesson completed ✓').wait_for()
+  overflow();page.screenshot(path=str(out/f'AarohLearn-lesson-{width}.png'),full_page=True)
+  page.goto(url+'/explore?view=progress')
+  assert page.get_by_role('status').inner_text()=='1 learning path'
+  page.goto(url+'/support');page.get_by_label('Ask Aaroh Assist').fill('what is chmod?')
+  page.get_by_role('button',name='Send').click()
+  page.get_by_text('Linux & DevOps Foundations — Permissions',exact=True).wait_for()
+  page.get_by_label('Ask Aaroh Assist').fill('quantum quasar galactic unicorn')
+  page.get_by_role('button',name='Send').click()
+  page.get_by_text('I’m not sure',exact=True).wait_for()
+  assert page.locator(".al-chat").evaluate("(e) => e.scrollTop + e.clientHeight >= e.scrollHeight - 2"), "chat did not scroll to latest answer"
+  overflow();page.screenshot(path=str(out/f'AarohLearn-support-{width}.png'),full_page=True)
+  assert not errors, errors
+  print(width,height,'PASS home/catalog/filter/quiz/progress/reload/assistant/abstain/no-overflow/no-page-error; blocked external origins',sorted(set(external)))
+  context.close()
+ browser.close()
+server.shutdown()

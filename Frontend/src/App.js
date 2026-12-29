@@ -1,6 +1,6 @@
 import React from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
-import Home from "./pages/Home.jsx";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import LearningApp from "./learning/LearningApp";
 import Courses from "./pages/Courses";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
@@ -14,12 +14,17 @@ import Authentication from "./Component/authentication.jsx";
 
 function App() {
   const { authUser } = useAuth();
+  const { pathname } = useLocation();
+  const learningRoute = ["/", "/home", "/explore", "/support"].includes(pathname.toLowerCase()) || pathname.toLowerCase().startsWith("/learn/");
   return (
     <>
-      <Authentication />
+      {!learningRoute && <Authentication />}
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/Home" element={<Home />} />
+        <Route path="/" element={<LearningApp />} />
+        <Route path="/Home" element={<LearningApp />} />
+        <Route path="/explore" element={<LearningApp />} />
+        <Route path="/support" element={<LearningApp />} />
+        <Route path="/learn/:id" element={<LearningApp />} />
         <Route path="/About" element={<About />} />
         <Route path="/Courses" element={authUser ? <Courses /> : <Navigate to="/login" />} />
         <Route path="course/:id" element={<CourseDetail />} />

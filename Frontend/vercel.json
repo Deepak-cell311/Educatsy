@@ -1,0 +1,17 @@
+{
+  "rewrites": [
+    { "source": "/explore", "destination": "/index.html" },
+    { "source": "/support", "destination": "/index.html" },
+    { "source": "/learn/:id", "destination": "/index.html" },
+    { "source": "/Home", "destination": "/index.html" },
+    { "source": "/home", "destination": "/index.html" },
+    { "source": "/Courses", "destination": "/index.html" },
+    { "source": "/courses", "destination": "/index.html" },
+    { "source": "/course/:id", "destination": "/index.html" },
+    { "source": "/About", "destination": "/index.html" },
+    { "source": "/Contact", "destination": "/index.html" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/signup", "destination": "/index.html" },
+    { "source": "/forgetPassword", "destination": "/index.html" }
+  ]
+}
