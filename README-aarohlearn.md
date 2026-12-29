@@ -88,3 +88,5 @@ the Vercel routing service or the existing backend.
 ### Visual identity update
 The starter UI uses navy, cobalt, white and warm amber rather than green. Existing legacy account screens are not part of this scoped redesign yet.
 The redesigned top navigation has an explicit Home/Explore/My learning/AI Assist/video courses structure, route-aware active state, and a mobile menu including account actions. Escape and route selection close the mobile menu; keyboard focus is preserved on Escape.
+### Course-first learning home
+The home now uses a compact LMS layout: featured/continue learning card (based on actual local progress), the next incomplete lesson, real code sample thumbnails, a factual completion counter and course catalog immediately below. Support stays available with a direct link and local assistant. Resume links carry a validated lesson number. Original code examples are illustrative, not fabricated video or rating metadata.

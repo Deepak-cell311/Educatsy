@@ -27,14 +27,24 @@ function Header() {
   const inProgress = new URLSearchParams(search).get("view") === "progress";
   const routes = [
     { to: "/", label: "Home", active: current === "/" || current === "/home" },
-    { to: "/explore", label: "Explore", active: (current === "/explore" && !inProgress) || current.startsWith("/learn/") },
-    { to: "/explore?view=progress", label: "My learning", active: current === "/explore" && inProgress },
+    {
+      to: "/explore",
+      label: "Explore",
+      active:
+        (current === "/explore" && !inProgress) ||
+        current.startsWith("/learn/"),
+    },
+    {
+      to: "/explore?view=progress",
+      label: "My learning",
+      active: current === "/explore" && inProgress,
+    },
     { to: "/support", label: "AI Assist", active: current === "/support" },
     { to: "/Courses", label: "Video courses", active: current === "/courses" },
   ];
   useEffect(() => setOpen(false), [pathname, search]);
   const close = () => setOpen(false);
-  const onKeyDown = event => {
+  const onKeyDown = (event) => {
     if (event.key === "Escape" && open) {
       close();
       mobileToggle.current?.focus();
@@ -44,30 +54,122 @@ function Header() {
     <header className="al-header" onKeyDown={onKeyDown}>
       <div className="al-wrap al-nav">
         <Logo />
-        <button ref={mobileToggle} className="al-menu" type="button"
+        <button
+          ref={mobileToggle}
+          className="al-menu"
+          type="button"
           aria-label={open ? "Close navigation" : "Open navigation"}
-          aria-controls="al-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            {open ? <path d="m6 6 12 12M18 6 6 18"/> : <path d="M4 6h16M4 12h16M4 18h16"/>}
+          aria-controls="al-navigation"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            {open ? (
+              <path d="m6 6 12 12M18 6 6 18" />
+            ) : (
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            )}
           </svg>
         </button>
-        <div id="al-navigation" className={open ? "al-nav-panel open" : "al-nav-panel"}>
+        <div
+          id="al-navigation"
+          className={open ? "al-nav-panel open" : "al-nav-panel"}
+        >
           <nav aria-label="Main navigation" className="al-nav-links">
-            {routes.map(route => <Link key={route.to} to={route.to} aria-current={route.active ? "page" : undefined} onClick={close}>{route.label}</Link>)}
+            {routes.map((route) => (
+              <Link
+                key={route.to}
+                to={route.to}
+                aria-current={route.active ? "page" : undefined}
+                onClick={close}
+              >
+                {route.label}
+              </Link>
+            ))}
           </nav>
           <div className="al-account">
             {authUser ? (
-              <button className="al-button al-outline" onClick={() => { close(); logout(); }}>Sign out</button>
+              <button
+                className="al-button al-outline"
+                onClick={() => {
+                  close();
+                  logout();
+                }}
+              >
+                Sign out
+              </button>
             ) : (
               <>
-                <Link to="/login" className="al-signin" onClick={close}>Sign in</Link>
-                <Link to="/signup" className="al-button" onClick={close}>Get started</Link>
+                <Link to="/login" className="al-signin" onClick={close}>
+                  Sign in
+                </Link>
+                <Link to="/signup" className="al-button" onClick={close}>
+                  Get started
+                </Link>
               </>
             )}
           </div>
         </div>
       </div>
     </header>
+  );
+}
+const lessonPreviews = {
+  "linux-devops": {
+    type: "Terminal",
+    lines: ["$ pwd", "/home/learner", "$ mkdir logs", "$ touch logs/app.log"],
+  },
+  "web-development": {
+    type: "HTML",
+    lines: [
+      "<main>",
+      "  <h1>Learning paths</h1>",
+      "  <button>Start</button>",
+      "</main>",
+    ],
+  },
+  "data-foundations": {
+    type: "SQL",
+    lines: [
+      "SELECT name",
+      "FROM learners",
+      "WHERE active = true",
+      "ORDER BY name;",
+    ],
+  },
+};
+function nextLesson(course, progress) {
+  const index = course.lessons.findIndex(
+    (_, i) => !completed(progress, course, i),
+  );
+  return index < 0 ? 0 : index;
+}
+function CoursePreview({ course }) {
+  const preview = lessonPreviews[course.id];
+  return (
+    <div className={"al-preview " + course.color} aria-hidden="true">
+      <div className="al-preview-bar">
+        <span>● ● ●</span>
+        <span>{preview.type}</span>
+      </div>
+      <pre>
+        {preview.lines.map((line, index) => (
+          <span key={line}>
+            <i>{String(index + 1).padStart(2, "0")}</i>
+            {line}
+          </span>
+        ))}
+      </pre>
+    </div>
   );
 }
 function CourseCard({ course, progress }) {
@@ -79,13 +181,9 @@ function CourseCard({ course, progress }) {
       <Link
         to={"/learn/" + course.id}
         aria-label={"Open " + course.title}
-        className={"al-card-art " + course.color}
+        className="al-course-preview-link"
       >
-        <span className="al-art-label">{course.category.toUpperCase()}</span>
-        <span className="al-card-symbol" aria-hidden="true">
-          {course.symbol}
-        </span>
-        <span className="al-art-bottom">AAROH • LEARNING PATH</span>
+        <CoursePreview course={course} />
       </Link>
       <div className="al-card-body">
         <div className="al-meta">
@@ -105,8 +203,20 @@ function CourseCard({ course, progress }) {
           <span>
             {done}/{course.lessons.length} completed
           </span>
-          <Link to={"/learn/" + course.id}>
-            {done ? "Continue" : "Start learning"} →
+          <Link
+            to={
+              "/learn/" +
+              course.id +
+              "?lesson=" +
+              (nextLesson(course, progress) + 1)
+            }
+          >
+            {done === course.lessons.length
+              ? "Review lessons"
+              : done
+                ? "Continue"
+                : "Start learning"}{" "}
+            →
           </Link>
         </div>
       </div>
@@ -129,11 +239,10 @@ function Catalog({ progress, heading = true, onlyStarted = false }) {
     <section className="al-wrap al-catalog" id="course-library">
       {heading && (
         <>
-          <p className="al-kicker">BROWSE PATHS</p>
-          <h2>Build skills that stay with you.</h2>
+          <h2>Available courses</h2>
           <p className="al-subtitle">
-            Start with original, bite-sized lessons and practical knowledge
-            checks. No payment required.
+            Choose a foundation course, learn the concepts, and check your
+            understanding.
           </p>
         </>
       )}
@@ -205,7 +314,7 @@ function Assistant({ compact = false }) {
         </span>
         <div>
           <h2>Aaroh Assist</h2>
-          <p>Local knowledge assistant · No external AI API</p>
+          <p>Answers from the learning library</p>
         </div>
       </div>
       <div ref={chatRef} className="al-chat" aria-live="polite">
@@ -267,7 +376,15 @@ function Assistant({ compact = false }) {
 function LessonPage({ progress, setProgress }) {
   const { id } = useParams();
   const course = courses.find((item) => item.id === id);
-  const [selected, setSelected] = useState(0),
+  const { search } = useLocation();
+  const requested = Number(new URLSearchParams(search).get("lesson"));
+  const initial =
+    Number.isInteger(requested) &&
+    requested >= 1 &&
+    requested <= (course?.lessons.length ?? 0)
+      ? requested - 1
+      : 0;
+  const [selected, setSelected] = useState(initial),
     [choice, setChoice] = useState(null);
   if (!course)
     return (
@@ -368,112 +485,122 @@ function LessonPage({ progress, setProgress }) {
   );
 }
 function Landing({ progress }) {
+  const total = courses.reduce((sum, course) => sum + course.lessons.length, 0);
+  const completedCount = courses.reduce(
+    (sum, course) =>
+      sum +
+      course.lessons.filter((_, i) => completed(progress, course, i)).length,
+    0,
+  );
+  const startedCourse = courses.find(
+    (course) =>
+      course.lessons.some((_, i) => completed(progress, course, i)) &&
+      course.lessons.some((_, i) => !completed(progress, course, i)),
+  );
+  const featured = startedCourse ?? courses[0];
+  const lessonIndex = nextLesson(featured, progress);
   return (
-    <main>
-      <section className="al-wrap al-hero">
-        <div>
-          <span className="al-pill">✦ &nbsp; YOUR LEARNING, YOUR PACE</span>
-          <h1>
-            Small lessons.
-            <br /> <em>Big career moves.</em>
-          </h1>
-          <p>
-            Learn technology with clear pathways, real concepts, quick practice
-            and a knowledge assistant that helps you stay on track.
-          </p>
-          <div className="al-hero-actions">
-            <Link className="al-button" to="/explore">
-              Explore free paths →
-            </Link>
-            <Link className="al-button al-outline" to="/support">
-              Ask Aaroh Assist ✦
-            </Link>
+    <main className="al-learning-home">
+      <section className="al-wrap al-home-intro">
+        <div className="al-home-heading">
+          <div>
+            <p className="al-home-breadcrumb">Learning hub</p>
+            <h1>Explore technology courses</h1>
+            <p>
+              Short lessons, examples and knowledge checks. Start free and learn
+              at your own pace.
+            </p>
           </div>
-          <div className="al-hero-proof">
-            <span>✓ Original lessons</span>
-            <span>✓ Free starter tracks</span>
-            <span>✓ No paid AI API</span>
-          </div>
+          <Link to="/explore?view=progress" className="al-button al-outline">
+            My learning →
+          </Link>
         </div>
-        <div className="al-hero-graphic">
-          <div className="al-graphic-top">
-            <span>YOUR LEARNING SPACE</span>
-            <span className="al-dot">●</span>
-          </div>
-          <div className="al-graphic-title">
-            <span className="al-graphic-icon" aria-hidden="true">
-              <svg
-                width="28"
-                height="28"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+        <div className="al-home-feature-grid">
+          <article className="al-feature-course">
+            <div className="al-feature-info">
+              <p className="al-feature-label">
+                {startedCourse
+                  ? "CONTINUE LEARNING"
+                  : "FEATURED STARTER COURSE"}
+              </p>
+              <h2>{featured.title}</h2>
+              <p>{featured.description}</p>
+              <div className="al-feature-lesson">
+                <span aria-hidden="true" className="al-play-mark">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M4 4h6a3 3 0 0 1 3 3v13a4 4 0 0 0-3-1H4zM20 4h-4a3 3 0 0 0-3 3v13a4 4 0 0 1 3-1h4z" />
+                  </svg>
+                </span>
+                <div>
+                  <small>
+                    Lesson {lessonIndex + 1} of {featured.lessons.length}
+                  </small>
+                  <strong>{featured.lessons[lessonIndex].title}</strong>
+                </div>
+              </div>
+              <Link
+                className="al-button"
+                to={"/learn/" + featured.id + "?lesson=" + (lessonIndex + 1)}
               >
-                <path d="M4 17l7-7 4 4 5-8M15 6h5v5" />
-              </svg>
-            </span>
-            <div>
-              <small>START HERE</small>
-              <strong>Learn. Practice. Repeat.</strong>
+                {startedCourse ? "Resume lesson" : "Begin course"} →
+              </Link>
             </div>
-          </div>
-          <div className="al-mini">
-            <span>01</span>
-            <div>
-              <b>Choose a path</b>
-              <small>Find skills that fit your goals</small>
+            <div className="al-feature-preview">
+              <CoursePreview course={featured} />
+              <p>Example from the course · {featured.category}</p>
             </div>
-            <span>→</span>
-          </div>
-          <div className="al-mini">
-            <span>02</span>
+          </article>
+          <aside className="al-home-summary">
             <div>
-              <b>Check your understanding</b>
-              <small>Quick quizzes after each lesson</small>
+              <p className="al-summary-label">YOUR LEARNING</p>
+              <h2>Progress</h2>
             </div>
-            <span>→</span>
-          </div>
-          <div className="al-mini">
-            <span>03</span>
-            <div>
-              <b>Ask for a little help</b>
-              <small>Explore the local knowledge assistant</small>
+            <p className="al-summary-count">
+              <strong>{completedCount}</strong> / {total} lessons completed
+            </p>
+            <div className="al-progress">
+              <span style={{ width: (100 * completedCount) / total + "%" }} />
             </div>
-            <span>✦</span>
-          </div>
-          <div className="al-graphic-bottom">
-            <span>3 learning paths</span>
-            <span>9 starter lessons</span>
-          </div>
+            <p className="al-summary-description">
+              Starter progress is saved in this browser.
+            </p>
+            <Link to="/explore?view=progress" className="al-summary-link">
+              View started courses →
+            </Link>
+            <hr />
+            <div className="al-help-mini">
+              <span className="al-bot" aria-hidden="true">
+                ✦
+              </span>
+              <div>
+                <strong>Need help?</strong>
+                <p>Ask Aaroh Assist about a lesson or account support.</p>
+                <Link to="/support">Open assistant →</Link>
+              </div>
+            </div>
+          </aside>
         </div>
       </section>
-      <div className="al-band">
-        <div className="al-wrap">
-          <span>
-            <b>01</b> &nbsp; Learn foundations
-          </span>
-          <span>
-            <b>02</b> &nbsp; Practice with feedback
-          </span>
-          <span>
-            <b>03</b> &nbsp; Build confidence
-          </span>
-        </div>
-      </div>
       <Catalog progress={progress} />
-      <section className="al-wrap al-assist-section">
+      <section className="al-wrap al-assist-section al-home-help">
         <div>
-          <p className="al-kicker">STUDY SUPPORT</p>
-          <h2>Stuck on a concept?</h2>
+          <h2>Course and account support</h2>
           <p className="al-subtitle">
-            Our local retrieval assistant points you to relevant help and lesson
-            content. No invented answers or private account access.
+            Ask about the starter lessons, access and progress. The assistant
+            retrieves answers from the authored library and says when it is
+            unsure.
           </p>
-          <Link className="al-button" to="/support">
-            Open assistant →
+          <Link className="al-button al-outline" to="/support">
+            Support center →
           </Link>
         </div>
         <Assistant compact />
@@ -492,7 +619,7 @@ export default function LearningApp() {
       <Header />
       {path.startsWith("/learn/") ? (
         <LessonPage
-          key={location.pathname}
+          key={location.pathname + location.search}
           progress={progress}
           setProgress={setProgress}
         />
@@ -537,10 +664,7 @@ export default function LearningApp() {
       <footer className="al-footer">
         <div className="al-wrap">
           <Logo />
-          <p>
-            Independent learning beta. Original starter lessons, no fabricated
-            reviews or credentials.
-          </p>
+          <p>Independent learning platform. Starter lessons are free.</p>
           <div>
             <Link to="/explore">Courses</Link>
             <Link to="/support">Support</Link>

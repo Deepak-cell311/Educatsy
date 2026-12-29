@@ -80,15 +80,37 @@ test("my learning lists only paths with completed lessons", () => {
 
 test("navigation highlights the current route and closes on selection or Escape", () => {
   open("/explore?view=progress");
-  expect(screen.getByRole("link", {name:"My learning"})).toHaveAttribute("aria-current","page");
-  expect(screen.getByRole("link", {name:"Explore"})).not.toHaveAttribute("aria-current");
-  const toggle=screen.getByRole("button", {name:"Open navigation"});
+  expect(screen.getByRole("link", { name: "My learning" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  expect(screen.getByRole("link", { name: "Explore" })).not.toHaveAttribute(
+    "aria-current",
+  );
+  const toggle = screen.getByRole("button", { name: "Open navigation" });
   fireEvent.click(toggle);
-  expect(toggle).toHaveAttribute("aria-expanded","true");
-  fireEvent.keyDown(toggle,{key:"Escape"});
-  expect(toggle).toHaveAttribute("aria-expanded","false");
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  fireEvent.keyDown(toggle, { key: "Escape" });
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
   fireEvent.click(toggle);
-  fireEvent.click(screen.getByRole("link",{name:"AI Assist"}));
-  expect(screen.getByRole("link",{name:"AI Assist"})).toHaveAttribute("aria-current","page");
-  expect(screen.getByRole("button",{name:"Open navigation"})).toHaveAttribute("aria-expanded","false");
+  fireEvent.click(screen.getByRole("link", { name: "AI Assist" }));
+  expect(screen.getByRole("link", { name: "AI Assist" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  expect(
+    screen.getByRole("button", { name: "Open navigation" }),
+  ).toHaveAttribute("aria-expanded", "false");
+});
+test("homepage resumes first incomplete lesson using actual progress", () => {
+  localStorage.setItem(
+    "aarohlearn-demo-progress-v1",
+    JSON.stringify({ "linux-devops-0": true }),
+  );
+  open("/");
+  expect(screen.getByText("CONTINUE LEARNING")).toBeVisible();
+  const resume = screen.getByRole("link", { name: /Resume lesson/ });
+  expect(resume).toHaveAttribute("href", "/learn/linux-devops?lesson=2");
+  fireEvent.click(resume);
+  expect(screen.getByRole("heading", { name: "Permissions" })).toBeVisible();
 });

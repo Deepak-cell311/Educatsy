@@ -33,7 +33,7 @@ with sync_playwright() as p:
   errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   def overflow():
    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'viewport overflow'
-  page.goto(url);page.get_by_role('heading',name='Small lessons. Big career moves.').wait_for()
+  page.goto(url);page.get_by_role('heading',name='Explore technology courses').wait_for()
   overflow()
   if width <= 1000:
    toggle=page.get_by_role("button",name="Open navigation")
@@ -50,7 +50,7 @@ with sync_playwright() as p:
   else:
    assert page.get_by_role("navigation",name="Main navigation").get_by_role("link",name="Home").get_attribute("aria-current") == "page"
   page.screenshot(path=str(out/f'AarohLearn-home-{width}.png'),full_page=True)
-  page.get_by_role('link',name='Explore free paths').click()
+  page.goto(url+'/explore')
   assert page.get_by_role('status').inner_text()=='3 learning paths'
   page.get_by_role('button',name='DevOps',exact=True).click()
   assert page.get_by_role('status').inner_text()=='1 learning path'
@@ -65,6 +65,9 @@ with sync_playwright() as p:
   page.get_by_role('button',name='Lesson completed ✓').wait_for()
   page.reload();page.get_by_role('button',name='Lesson completed ✓').wait_for()
   overflow();page.screenshot(path=str(out/f'AarohLearn-lesson-{width}.png'),full_page=True)
+  page.goto(url)
+  page.get_by_role('link',name='Resume lesson').click()
+  page.get_by_role('heading',name='Permissions').wait_for()
   page.goto(url+'/explore?view=progress')
   assert page.get_by_role('status').inner_text()=='1 learning path'
   page.goto(url+'/support');page.get_by_label('Ask Aaroh Assist').fill('what is chmod?')
