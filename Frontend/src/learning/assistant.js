@@ -16,7 +16,7 @@ const faq = [
     title: "Browse courses",
     keywords: "course discover find enroll study path catalog learning",
     answer:
-      "Explore the three free starter paths in the learning library. Each has three authored lessons and knowledge checks. Legacy video courses remain under Existing courses.",
+      "Explore the three free starter paths in the learning library. Each has four authored lessons, including an interactive lab and knowledge checks. Legacy video courses remain under Video courses.",
     link: "/explore",
   },
   {
@@ -51,7 +51,7 @@ const faq = [
       title: course.title + " — " + lesson.title,
       keywords: course.title + " " + lesson.title + " " + lesson.text,
       answer: lesson.text,
-      link: "/learn/" + course.id,
+      link: "/learn/" + course.id + "?lesson=" + (index + 1),
     })),
   ),
 ];

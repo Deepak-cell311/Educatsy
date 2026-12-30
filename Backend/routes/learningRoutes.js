@@ -6,9 +6,9 @@ const { sameOrigin } = require("../lib/request-guards");
 // Stable starter course/lesson indexes. This public practice quiz isn't an exam;
 // the server checks the submitted choice and only stores known completion keys.
 const answers = Object.freeze({
-  "linux-devops": Object.freeze([0,1,2]),
-  "web-development": Object.freeze([1,0,2]),
-  "data-foundations": Object.freeze([0,1,2])
+  "linux-devops": Object.freeze([0,1,2,1]),
+  "web-development": Object.freeze([1,0,2,2]),
+  "data-foundations": Object.freeze([0,1,2,0])
 });
 const dummyHash = bcrypt.hashSync("unused-session-dummy-comparison",10);
 module.exports = function learningRoutes({origins,dev,throttle}) {

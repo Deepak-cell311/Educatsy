@@ -1311,3 +1311,34 @@
 .al-auth-aside .al-logo>span>span{color:#a9c1ff}
 .al-auth-aside ul{display:grid;gap:7px;list-style:disc}
 @media(max-width:650px){.al-auth-aside ul{display:none}}
+
+/* Course workspace: evidence-based study plan and constrained practice labs. */
+.al-study {display:grid;gap:16px;padding-bottom:20px}
+.al-study-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.al-study-stats>div,.al-study-plan,.al-practice{background:#fff;border:1px solid #dbe3ef;border-radius:10px;padding:18px;min-width:0}
+.al-study-stats strong{display:block;font-size:25px;color:#172849;line-height:1.2}
+.al-study-stats span{display:block;font-size:13px;margin-top:7px;color:#52647e}
+.al-study-plan h2,.al-practice h3{margin:0 0 10px}
+.al-study-plan p,.al-practice p{font-size:14px;line-height:1.5}
+.al-lab-controls{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.al-lab-controls label{display:grid;gap:6px;min-width:0;flex:1 1 145px;font-size:13px;font-weight:600;color:#172849}
+.al-lab-controls select,.al-lab-controls input{min-width:0;width:100%;font:inherit}
+.al-lab-controls select{border:1px solid #aebbcf;border-radius:6px;padding:10px;background:#fff;color:#172849}
+.al-plan-time{font-weight:600;color:#173eaf;margin:8px 0}
+.al-plan-list{list-style:decimal;padding-left:25px;margin:0}
+.al-plan-list li{border-top:1px solid #dbe3ef;padding:10px 4px;display:list-item;position:relative}
+.al-plan-list li div{padding-right:58px}
+.al-plan-list li a{font-weight:600;color:#173eaf}
+.al-plan-list li small{display:block;color:#52647e;line-height:1.4}
+.al-plan-list li>span{position:absolute;right:0;top:12px;color:#52647e;font-size:12px}
+.al-practice{margin:18px 0;background:#f7f9fd;max-width:100%}
+.al-lab-output{padding:12px;background:#172849;color:#f0f4fa;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:13px}
+.al-grid-sandbox{max-width:100%;overflow-x:auto;border:1px solid #aebbcf;background:#fff;padding:5px}
+.al-grid-model{display:grid;gap:16px;box-sizing:border-box;border:1px dashed #879bb9}
+.al-grid-model>span{display:grid;place-items:center;min-height:50px;background:#dbe7ff;color:#173eaf;font-size:13px;border-radius:4px}
+.al-lab-table{width:100%;border-collapse:collapse;font-size:14px}
+.al-lab-table th,.al-lab-table td{text-align:left;border-bottom:1px solid #dbe3ef;padding:8px 4px}
+@media(max-width:600px){.al-study-stats>div{padding:10px}.al-study-stats span{font-size:11px}.al-study-stats strong{font-size:19px}.al-study-plan,.al-practice{padding:13px}.al-lab-controls{gap:9px}}
+.al-app > .al-wrap.al-muted,.al-app > .al-wrap.al-auth-error{display:block;margin:12px auto}
+.al-progress-nav{padding-top:4px}
+.al-progress-nav + .al-catalog{padding-top:24px}

@@ -10,6 +10,7 @@ export const courses = [
       "Learn the terminal, permissions, and how to keep applications healthy.",
     lessons: [
       {
+        id: "paths-files", minutes: 5,
         title: "Paths and files",
         text: "Absolute paths start at the filesystem root (/). Relative paths are interpreted from the current working directory. Run pwd to see where you are; use ls to inspect files. In a practice folder, mkdir logs creates a directory and touch logs/app.log creates a file. Scripts launched by a scheduler may start in a different directory, so construct paths deliberately.",
         question: "Which command shows your current directory?",
@@ -18,6 +19,7 @@ export const courses = [
         why: "pwd prints the current working directory.",
       },
       {
+        id: "permissions", minutes: 5,
         title: "Permissions",
         text: "Unix file permissions distinguish owner, group and others. Read (4), write (2), execute (1) combine into octal values. chmod 750 deploy.sh gives owner rwx, group r-x and others no access. Directory execute permission is needed to traverse it. Avoid broad chmod 777 fixes; inspect ownership and parent directories.",
         question: "What does chmod 750 grant the group?",
@@ -26,12 +28,22 @@ export const courses = [
         why: "5 = read (4) + execute (1).",
       },
       {
+        id: "process-health", minutes: 5,
         title: "Process health",
         text: "A process is a running instance of a program. ps lists processes, while top updates resource usage. SIGTERM requests graceful termination; SIGKILL ends a process immediately and should be a last resort. An application's health endpoint can check service availability; it cannot prove every business function works.",
         question: "Which signal should normally be tried first?",
         options: ["SIGKILL", "SIGSTOP", "SIGTERM"],
         answer: 2,
         why: "SIGTERM allows graceful cleanup.",
+      },
+      {
+        id: "health-check-lab", minutes: 8, lab: "health",
+        title: "Lab: Fix a service health check",
+        text: "A deployment health check begins in /srv/payments. It must read logs/app.log (the application log) regardless of where a scheduler starts it. Simulate changing the working directory and choosing an absolute log path. This exercise uses a fixed fictional filesystem in the browser; it never runs shell commands.",
+        question: "Which path still points to the log if the scheduler starts elsewhere?",
+        options: ["logs/app.log", "/srv/payments/logs/app.log", "/logs/app.log"],
+        answer: 1,
+        why: "The absolute path is independent of the current working directory.",
       },
     ],
   },
@@ -46,6 +58,7 @@ export const courses = [
       "Understand HTML, responsive design, and the request-response cycle.",
     lessons: [
       {
+        id: "semantic-html", minutes: 5,
         title: "Semantic HTML",
         text: "Use headings to structure content, main to mark the primary region, and labels for form inputs. A button performs an action; a link navigates. Meaningful HTML improves keyboard and assistive-technology access.",
         question: "Which element should submit a form?",
@@ -54,6 +67,7 @@ export const courses = [
         why: "A button supplies native keyboard and form semantics.",
       },
       {
+        id: "responsive-css", minutes: 5,
         title: "Responsive CSS",
         text: "Use flexible layouts rather than fixed widths. CSS Grid can lay out cards, Flexbox can align items, and media queries adjust layouts for narrower screens. Test real mobile widths and prevent content overflow.",
         question: "Which CSS feature adapts styles to screen width?",
@@ -62,12 +76,22 @@ export const courses = [
         why: "Media queries apply rules under specified viewport conditions.",
       },
       {
+        id: "http-apis", minutes: 5,
         title: "HTTP & APIs",
         text: "A client sends an HTTP request to a server, which responds with a status and body. GET retrieves data; POST commonly creates a record. A 200 indicates a successful response, 404 means a resource wasn't found, and 503 means the service is unavailable. Never expose passwords in URL query strings.",
         question: "Which status means service unavailable?",
         options: ["200", "404", "503"],
         answer: 2,
         why: "503 signals temporary service unavailability.",
+      },
+      {
+        id: "responsive-grid-lab", minutes: 10, lab: "grid",
+        title: "Lab: Fit a responsive course grid",
+        text: "A classroom needs a responsive course grid with a 16px gap, cards at least 140px wide, and no horizontal overflow. Try different container widths and layout modes. A fixed three-column layout can overflow small containers; auto-fit adapts the number of columns.",
+        question: "Which Grid approach adapts the column count to available space?",
+        options: ["A fixed three-column 200px grid", "position: absolute", "repeat(auto-fit, minmax(140px, 1fr))"],
+        answer: 2,
+        why: "Auto-fit uses the available width while honoring the minimum card size.",
       },
     ],
   },
@@ -81,6 +105,7 @@ export const courses = [
     description: "Work with tables, queries, relationships and transactions.",
     lessons: [
       {
+        id: "tables-keys", minutes: 5,
         title: "Tables & keys",
         text: "A table holds rows of data and columns describing their attributes. A primary key identifies a row uniquely; a foreign key references a key in another table to maintain relationships.",
         question: "What uniquely identifies a row?",
@@ -89,6 +114,7 @@ export const courses = [
         why: "A primary key uniquely identifies a row.",
       },
       {
+        id: "query-filters", minutes: 5,
         title: "Query filters",
         text: "SELECT reads data, WHERE limits rows, and ORDER BY controls sorting. SELECT name FROM learners WHERE active = true retrieves names of active learners. Parameterized queries keep user input separate from SQL instructions.",
         question: "Which clause filters rows?",
@@ -97,12 +123,22 @@ export const courses = [
         why: "WHERE applies a predicate to the selected rows.",
       },
       {
+        id: "transactions", minutes: 5,
         title: "Transactions",
         text: "A database transaction groups changes into a unit. COMMIT makes successful changes durable; ROLLBACK discards uncommitted changes. Use transactions when related updates must succeed or fail together.",
         question: "Which statement discards uncommitted changes?",
         options: ["SELECT", "COMMIT", "ROLLBACK"],
         answer: 2,
         why: "ROLLBACK undoes changes made in the active transaction.",
+      },
+      {
+        id: "sql-filter-lab", minutes: 12, lab: "sql",
+        title: "Lab: Filter a learner table",
+        text: "A course coordinator needs active learners with a score of at least 70, ordered by score descending. Explore a fictional table using a constrained query builder. The displayed SQL is an example, not executed against a database; JavaScript filters the five fixed rows.",
+        question: "Which clause orders the highest score first?",
+        options: ["ORDER BY score DESC", "WHERE score DESC", "SELECT DESC"],
+        answer: 0,
+        why: "ORDER BY score DESC sorts the matched rows by descending score.",
       },
     ],
   },

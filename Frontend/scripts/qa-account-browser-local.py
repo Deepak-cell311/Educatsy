@@ -70,18 +70,33 @@ with sync_playwright() as pw:
         assert p.request.get(base+"/api/learning/session").json()["progress"]=={}
         click_quiz(p,"data-foundations","Primary key")
         assert p.request.get(base+"/api/learning/session").json()["progress"]=={"data-foundations-0":True}
+        p.goto(base+"/learn/data-foundations?lesson=4")
+        expect(p.get_by_role("heading",name="Lab: Filter a learner table")).to_be_visible()
+        p.get_by_label("Status",exact=True).select_option("active")
+        p.get_by_label("Minimum score").select_option("70")
+        p.get_by_label("Order",exact=True).select_option("desc")
+        expect(p.get_by_text("2 matching rows · Target query matched")).to_be_visible()
+        p.get_by_role("button",name="ORDER BY score DESC",exact=True).click()
+        p.get_by_role("button",name="Mark complete").click()
+        expect(p.get_by_role("button",name="Lesson completed ✓")).to_be_visible()
+        expected={"data-foundations-0":True,"data-foundations-3":True}
+        assert p.request.get(base+"/api/learning/session").json()["progress"]==expected
         assert all("session" not in k.lower() for k in p.evaluate("Object.keys(localStorage)"))
         assert "aaroh_session_dev" not in p.evaluate("document.cookie")
         p.reload();expect(p.get_by_role("button",name="Lesson completed ✓")).to_be_visible()
         p.goto(base+"/explore?view=progress")
-        expect(p.get_by_text("SQL & Data Fundamentals")).to_be_visible()
-        expect(p.get_by_text("Linux & DevOps Foundations")).to_have_count(0)
+        expect(p.get_by_role("link",name="SQL & Data Fundamentals",exact=True)).to_be_visible()
+        expect(p.get_by_role("link",name="Linux & DevOps Foundations",exact=True)).to_have_count(0)
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        expect(p.get_by_text("2/12",exact=True)).to_be_visible()
+        p.get_by_label("Learning goal").select_option("Data")
+        expect(p.get_by_role("link",name="Query filters",exact=True)).to_be_visible()
+        expect(p.get_by_role("link",name="Lab: Filter a learner table",exact=True)).to_have_count(0)
         p.screenshot(path=str(out/f"account-progress-{W}.png"),full_page=True)
         c2,p2=context();signin(p2)
-        expect(p2.get_by_text("SQL & Data Fundamentals")).to_be_visible()
+        expect(p2.get_by_role("link",name="SQL & Data Fundamentals",exact=True)).to_be_visible()
         assert p.request.get(base+"/api/learning/session").status==401
-        assert p2.request.get(base+"/api/learning/session").json()["progress"]=={"data-foundations-0":True}
+        assert p2.request.get(base+"/api/learning/session").json()["progress"]==expected
         old=c2.cookies()
         if W==390:p2.get_by_role("button",name="Open navigation").click()
         p2.get_by_role("button",name="Sign out",exact=True).click()
@@ -90,7 +105,7 @@ with sync_playwright() as pw:
         c2.add_cookies(old)
         assert p2.request.get(base+"/api/learning/session").status==401
         assert not errors,errors
-        print(f"PASS {W}x{H} real guest separation, signup/login, server progress, reload/new context, old token revocation, logout, no page errors",flush=True)
+        print(f"PASS {W}x{H} real guest separation, signup/login, server progress, new lab and study plan, reload/new context, old token revocation, logout, no page errors",flush=True)
         c.close();c2.close()
     browser.close()
 s.shutdown()

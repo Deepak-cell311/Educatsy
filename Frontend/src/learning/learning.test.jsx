@@ -114,3 +114,37 @@ test("homepage resumes first incomplete lesson using actual progress", () => {
   fireEvent.click(resume);
   expect(screen.getByRole("heading", { name: "Permissions" })).toBeVisible();
 });
+
+test("study plan uses actual progress, goal and time with stable lesson links", () => {
+  localStorage.setItem("aarohlearn-demo-progress-v1", JSON.stringify({"linux-devops-0":true}));
+  open("/explore?view=progress");
+  expect(screen.getByText("1/12")).toBeVisible();
+  fireEvent.change(screen.getByLabelText("Learning goal"),{target:{value:"DevOps"}});
+  fireEvent.change(screen.getByLabelText("Available minutes"),{target:{value:"10"}});
+  expect(screen.getByText("10 of 10 estimated minutes")).toBeVisible();
+  expect(screen.getByRole("link",{name:"Permissions",exact:true})).toHaveAttribute("href","/learn/linux-devops?lesson=2");
+  expect(screen.queryByRole("link",{name:"Paths and files",exact:true})).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Learning goal"),{target:{value:"Data"}});
+  expect(screen.getByRole("link",{name:"Tables & keys",exact:true})).toBeVisible();
+});
+test("actual simulation resolves relative and absolute paths", () => {
+  open("/learn/linux-devops?lesson=4");
+  fireEvent.change(screen.getByLabelText("Working directory"),{target:{value:"/tmp"}});
+  expect(screen.getByText("Wrong or missing service log")).toBeVisible();
+  fireEvent.change(screen.getByLabelText("Log path"),{target:{value:"/srv/payments/logs/app.log"}});
+  expect(screen.getByText("Correct service log")).toBeVisible();
+});
+test("responsive simulation computes overflow and adaptive fit", () => {
+  open("/learn/web-development?lesson=4");
+  expect(screen.getByText(/3 columns · Horizontal overflow/)).toBeVisible();
+  fireEvent.change(screen.getByLabelText("Layout"),{target:{value:"auto"}});
+  expect(screen.getByText(/2 columns · Fits/)).toBeVisible();
+});
+test("SQL simulation filters and sorts actual fixture rows", () => {
+  open("/learn/data-foundations?lesson=4");
+  fireEvent.change(screen.getByLabelText("Status"),{target:{value:"active"}});
+  fireEvent.change(screen.getByLabelText("Minimum score"),{target:{value:"70"}});
+  fireEvent.change(screen.getByLabelText("Order"),{target:{value:"desc"}});
+  expect(screen.getByText(/2 matching rows · Target query matched/)).toBeVisible();
+  expect(screen.getAllByRole("row").map(row=>row.textContent)).toEqual(["LearnerActiveScore","AshaYes82","KabirYes75"]);
+});

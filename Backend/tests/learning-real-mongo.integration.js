@@ -72,6 +72,15 @@ test("real HTTP + Mongo learning account/session boundary",async t=>{
     assert.equal((await signIn(a)).status,400);
     const response=await signIn(a,next);ca=pair(response);assert.equal(Object.keys(response.data.progress).length,3);
   });
+  await t.test("appended lab answers are known, wrong answers rejected and old progress remains intact",async()=>{
+    for(const [courseId,choice] of [["linux-devops",1],["web-development",2],["data-foundations",0]]) {
+      assert.equal((await save(ca,{courseId,lessonIndex:3,choice:(choice+1)%3})).status,422);
+      assert.equal((await save(ca,{courseId,lessonIndex:4,choice})).status,422);
+      assert.equal((await save(ca,{courseId,lessonIndex:3,choice})).status,200);
+    }
+    assert.deepEqual(Object.keys((await request("learning/session",{cookie:ca})).data.progress).sort(),["data-foundations-3","linux-devops-0","linux-devops-1","linux-devops-2","linux-devops-3","web-development-3"]);
+    assert.deepEqual((await request("learning/session",{cookie:cb})).data.progress,{});
+  });
   await t.test("expired token fails; logout clears cookie and revokes previously supplied token",async()=>{
     await User.updateOne({email:a},{$set:{sessionExpiresAt:new Date(Date.now()-1000)}});
     assert.equal((await request("learning/session",{cookie:ca})).status,401);

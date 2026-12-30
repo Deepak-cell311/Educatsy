@@ -4,6 +4,8 @@ import { useAuth } from "../context/authprovider";
 import { courses } from "./catalog";
 import { retrieveAnswer } from "./assistant";
 import { readProgress, completed, markComplete } from "./progress";
+import PracticeLab from "./PracticeLab";
+import { goals, budgets, studyPlan, learningSummary } from "./studyPlan";
 import "./learning.css";
 
 const categories = ["All", "Development", "DevOps", "Data"];
@@ -418,7 +420,7 @@ function LessonPage({ progress, saveProgress, accountMode, accountLoading }) {
           <h2>Course content</h2>
           {course.lessons.map((item, index) => (
             <button
-              key={item.title}
+              key={item.id}
               disabled={saving}
               className={selected === index ? "active" : ""}
               onClick={() => {
@@ -442,6 +444,7 @@ function LessonPage({ progress, saveProgress, accountMode, accountLoading }) {
           </span>
           <h2>{lesson.title}</h2>
           <p className="al-lesson-text">{lesson.text}</p>
+          {lesson.lab && <PracticeLab key={lesson.id} lab={lesson.lab} />}
           <div className="al-quiz">
             <p className="al-kicker">QUICK KNOWLEDGE CHECK</p>
             <h3>{lesson.question}</h3>
@@ -491,6 +494,32 @@ function LessonPage({ progress, saveProgress, accountMode, accountLoading }) {
       </div>
     </main>
   );
+}
+function StudyDashboard({ progress, accountMode }) {
+  const [goal,setGoal]=useState("Any skill"), [budget,setBudget]=useState(20);
+  const summary=learningSummary(progress);
+  const plan=studyPlan(progress,goal,budget);
+  const used=plan.reduce((sum,item)=>sum+item.minutes,0);
+  return <section className="al-wrap al-study" aria-label="Study planner">
+    <div className="al-study-stats">
+      <div><strong>{summary.done}/{summary.total}</strong><span>Lessons completed</span></div>
+      <div><strong>{summary.started}</strong><span>Paths in progress</span></div>
+      <div><strong>{summary.finished}/{courses.length}</strong><span>Paths completed</span></div>
+    </div>
+    <div className="al-study-plan">
+      <h2>Plan your next study session</h2>
+      <p>Select your learning goal and available time. Suggestions use your {accountMode?"account":"guest"} progress and estimated lesson durations, not an assessment of your ability.</p>
+      <div className="al-lab-controls">
+        <label>Learning goal<select aria-label="Learning goal" value={goal} onChange={e=>setGoal(e.target.value)}>{goals.map(g=><option key={g}>{g}</option>)}</select></label>
+        <label>Available minutes<select aria-label="Available minutes" value={budget} onChange={e=>setBudget(Number(e.target.value))}>{budgets.map(b=><option key={b}>{b}</option>)}</select></label>
+      </div>
+      <p className="al-plan-time">{used} of {budget} estimated minutes</p>
+      {plan.length ? <ol className="al-plan-list">{plan.map(item=><li key={item.courseId+"-"+item.lessonId}>
+        <div><Link to={"/learn/"+item.courseId+"?lesson="+(item.index+1)}>{item.lessonTitle}</Link><small>{item.courseTitle} · {item.reason}</small></div><span>{item.minutes} min</span>
+      </li>)}</ol> : <p>No unfinished lesson fits this goal and time. Choose more time or another goal, or review completed lessons.</p>}
+      <p className="al-muted">Recommendations are rule-based and recalculate from current progress. Your goal and time selection are not stored.</p>
+    </div>
+  </section>;
 }
 function Landing({ progress, accountMode }) {
   const total = courses.reduce((sum, course) => sum + course.lessons.length, 0);
@@ -657,10 +686,11 @@ export default function LearningApp() {
               Free starter lessons with knowledge checks. {accountMode ? "Your account progress syncs across devices." : "Guest progress stays on this browser."}
             </p>
           </div>
+          {onlyStarted && <StudyDashboard progress={progress} accountMode={accountMode} />}
           {onlyStarted && (
-            <Link className="al-back al-wrap" to="/explore">
+            <div className="al-wrap al-progress-nav"><Link className="al-back" to="/explore">
               ← Browse all paths
-            </Link>
+            </Link></div>
           )}
           <Catalog
             progress={progress}
