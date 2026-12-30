@@ -40,6 +40,7 @@ const { version } = require("os");
 
 const { credentialThrottle, sameOrigin } = require("./lib/request-guards");
 const createLearningRouter = require("./routes/learningRoutes");
+const createCatalogRouter = require("./routes/catalogRoutes");
 const host = process.env.HOST || "0.0.0.0";
 const dev = process.env.NODE_ENV !== "production" && process.env.AAROH_DEV_COOKIE === "1" && host === "127.0.0.1";
 if (process.env.AAROH_DEV_COOKIE === "1" && !dev) throw new Error("Development cookie requires loopback non-production server");
@@ -82,8 +83,10 @@ app.use((req, res, next) => {
   next();
 });
 app.use("/api/user", userRoute); // /user/signup -----> signup is comming from the user controller
-app.use("/api/form", contactRoute); 
-app.use("/api/course", courseRoute)
+app.post("/api/form/contact", sameOrigin(origins), credentialThrottle({max:5,total:120}));
+app.use("/api/form", contactRoute);
+app.use("/api/course", courseRoute);
+app.use("/api/catalog", createCatalogRouter({dev}));
 app.use("/api", (_req,res)=>res.status(404).json({message:"Not found"}));
 app.use((err,_req,res,_next)=>res.status(err.type==="entity.too.large"?413:400).json({message:"Invalid request"}));
 app.use('*', (req, res) => {res.sendFile(path.join(__dirname, 'public', 'index.html'))});

@@ -15,7 +15,7 @@ import Authentication from "./Component/authentication.jsx";
 function App() {
   const { authUser, authStatus } = useAuth();
   const { pathname } = useLocation();
-  const learningRoute = ["/", "/home", "/explore", "/support"].includes(pathname.toLowerCase()) || pathname.toLowerCase().startsWith("/learn/");
+  const learningRoute = ["/", "/home", "/explore", "/support", "/courses", "/contact"].includes(pathname.toLowerCase()) || pathname.toLowerCase().startsWith("/learn/") || pathname.toLowerCase().startsWith("/course/");
   return (
     <>
       {!learningRoute && !["/login","/signup","/forgetpassword"].includes(pathname.toLowerCase()) && <Authentication />}
@@ -27,7 +27,7 @@ function App() {
         <Route path="/learn/:id" element={<LearningApp />} />
         <Route path="/About" element={<About />} />
         <Route path="/Courses" element={authStatus === "loading" ? <p role="status">Checking account…</p> : authUser ? <Courses /> : <Navigate to="/login" />} />
-        <Route path="course/:id" element={<CourseDetail />} />
+        <Route path="/course/:id" element={authStatus === "loading" ? <p role="status">Checking account…</p> : authUser ? <CourseDetail /> : <Navigate to="/login" />} />
         <Route path="/Contact" element={<Contact />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<RegisterPage />} />

@@ -4,11 +4,11 @@ const contactForm = require('../controllers/contact.controller')
 
 /**
  * @swagger
- * /api/contact:
+ * /api/form/contact:
  *  post:
  *   summary: Message
  *   requestBody:
- *    description: Any message the user wants to share
+ *    description: Bounded support message stored in the demo database
  *    required: true
  *    content:
  *     application/json:
@@ -23,7 +23,7 @@ const contactForm = require('../controllers/contact.controller')
  *         type: string
  *   responses:
  *    '200':
- *     description: Message send successfully
+ *     description: Message recorded; no email delivery promised
  */
 router.post('/contact', contactForm)
 

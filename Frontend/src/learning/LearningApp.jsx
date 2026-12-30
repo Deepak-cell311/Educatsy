@@ -21,7 +21,7 @@ function Logo() {
     </Link>
   );
 }
-function Header() {
+export function Header() {
   const { authUser, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const { pathname, search } = useLocation();
@@ -43,7 +43,7 @@ function Header() {
       active: current === "/explore" && inProgress,
     },
     { to: "/support", label: "AI Assist", active: current === "/support" },
-    { to: "/Courses", label: "Video courses", active: current === "/courses" },
+    { to: "/Courses", label: "Video courses", active: current === "/courses" || current.startsWith("/course/") },
   ];
   useEffect(() => setOpen(false), [pathname, search]);
   const close = () => setOpen(false);

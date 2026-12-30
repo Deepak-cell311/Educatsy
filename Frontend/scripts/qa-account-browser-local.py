@@ -20,7 +20,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body);conn.close()
     def do_GET(self):
         if self.path.startswith("/api/"): return self.relay()
-        if re.fullmatch(r"/(?:home|explore|support|login|signup|Courses|forgetPassword|learn/[^/]+)(?:\?.*)?",self.path,re.I):self.path="/index.html"
+        if re.fullmatch(r"/(?:home|explore|support|login|signup|Courses|forgetPassword|contact|course/[^/]+|learn/[^/]+)(?:\?.*)?",self.path,re.I):self.path="/index.html"
         return super().do_GET()
     def do_POST(self):
         if self.path.startswith("/api/"):return self.relay()
@@ -42,6 +42,12 @@ with sync_playwright() as pw:
             p=c.new_page();p.on("pageerror",lambda e:errors.append(str(e)))
             return c,p
         c,p=context()
+        seeded=p.request.get(base+"/api/catalog").json()["courses"]
+        fixture=next(row for row in seeded if row["title"]=="Fictional video course")
+        missing=next(row for row in seeded if row["title"]=="Fictional unavailable video")
+        assert p.request.get(base+"/api/catalog/"+fixture["_id"]+"/video").status==401
+        p.goto(base+"/course/"+fixture["_id"])
+        expect(p.get_by_role("heading",name="Sign in")).to_be_visible()
         def click_quiz(page,id,choice):
             page.goto(base+"/learn/"+id)
             page.get_by_role("button",name=choice,exact=True).click()
@@ -128,6 +134,35 @@ with sync_playwright() as pw:
         p2.get_by_role("button",name="Remove saved lesson").click()
         expect(p2.get_by_role("button",name="Save lesson",exact=True)).to_be_visible()
         assert p2.request.get(base+"/api/learning/session").json()["bookmarks"]==[]
+        # Same-origin course read: no fake stats, no external request by default.
+        p2.goto(base+"/Courses")
+        expect(p2.get_by_role("heading",name="Video courses")).to_be_visible()
+        expect(p2.get_by_role("heading",name="Fictional video course")).to_be_visible()
+        assert p2.get_by_text("100 Students",exact=True).count()==0
+        p2.get_by_label("Search video courses").fill("not-listed")
+        expect(p2.get_by_text("No matching video courses.")).to_be_visible()
+        p2.get_by_label("Search video courses").fill("Fictional video course")
+        expect(p2.get_by_role("link",name="Open course")).to_have_count(1)
+        p2.get_by_role("link",name="Open course").click()
+        expect(p2.get_by_role("heading",name="Fictional video course")).to_be_visible()
+        expect(p2.locator("iframe")).to_have_count(0)
+        p2.get_by_role("button",name="Load video").click()
+        expect(p2.locator("iframe")).to_have_attribute("src","https://www.youtube-nocookie.com/embed/qaVideo0001")
+        # Context-level network deny means no external content was actually fetched.
+        assert p2.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        p2.goto(base+"/course/"+missing["_id"])
+        expect(p2.get_by_text("No valid video is configured for this course.")).to_be_visible()
+        p2.goto(base+"/Contact")
+        expect(p2.get_by_role("heading",name="Contact support")).to_be_visible()
+        expect(p2.get_by_label("Email",exact=True)).to_have_value(email)
+        p2.get_by_label("Message").fill("Fictional browser support request")
+        with p2.expect_response(lambda r:r.request.method=="POST" and r.url==base+"/api/form/contact") as sent:
+            p2.get_by_role("button",name="Record support message").click()
+        assert sent.value.status==200 and sent.value.json()["recorded"] is True
+        expect(p2.get_by_role("status")).to_contain_text("Message recorded")
+        expect(p2.get_by_label("Message")).to_have_value("")
+        assert p2.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        # Guest cannot use the new course player endpoint after server logout.
         old=c2.cookies()
         if W==390:p2.get_by_role("button",name="Open navigation").click()
         p2.get_by_role("button",name="Sign out",exact=True).click()
@@ -135,8 +170,9 @@ with sync_playwright() as pw:
         assert p2.request.get(base+"/api/learning/session").status==401
         c2.add_cookies(old)
         assert p2.request.get(base+"/api/learning/session").status==401
+        assert p2.request.get(base+"/api/catalog/"+fixture["_id"]+"/video").status==401
         assert not errors,errors
-        print(f"PASS {W}x{H} real guest separation, signup/login, server progress, study preferences and bookmarks, new lab, reload/new context, old token revocation, logout, no page errors",flush=True)
+        print(f"PASS {W}x{H} real guest separation, signup/login, server progress, study preferences and bookmarks, new lab, same-origin course/search/video gate, stored contact, reload/new context, token revocation, logout, no page errors",flush=True)
         c.close();c2.close()
     browser.close()
 s.shutdown()

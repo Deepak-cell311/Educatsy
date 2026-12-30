@@ -25,7 +25,7 @@ const save=(c,body)=>request("learning/progress",{cookie:c,body});
 test("real HTTP + Mongo learning account/session boundary",async t=>{
   await mongoose.connect(db,{serverSelectionTimeoutMS:5000});
   t.after(()=>mongoose.disconnect());
-  let ca,cb;
+  let ca,cb,courseId;
   await t.test("signup; reject unauthenticated or forged session",async()=>{
     for(const email of [a,b]) {const r=await signup(email);assert.equal(r.status,200);assert.deepEqual(Object.keys(r.data.user).sort(),["_id","email","username"]);}
     assert.equal((await request("learning/session")).status,401);
@@ -107,12 +107,72 @@ test("real HTTP + Mongo learning account/session boundary",async t=>{
     assert.deepEqual(Object.keys((await request("learning/session",{cookie:ca})).data.progress).sort(),["data-foundations-3","linux-devops-0","linux-devops-1","linux-devops-2","linux-devops-3","web-development-3"]);
     assert.deepEqual((await request("learning/session",{cookie:cb})).data.progress,{});
   });
+
+  await t.test("legacy catalog compatibility; explicit bounded metadata and session-only new video endpoint",async()=>{
+    const Course=require("../models/Course.model");
+    const fixture={name:"QA course",title:"Fictional video course",category:"QA learning",price:"0",image:"https://example.invalid/fictional.png",videoId:"qaVideo0001"};
+    const good=await Course.collection.insertOne({...fixture,internalNote:"fictional private metadata"});
+    const bad=await Course.create({...fixture,title:"Fictional unavailable video",videoId:"https://example.invalid/not-an-id"});
+    courseId=String(good.insertedId);
+    const result=await request("catalog");
+    assert.equal(result.status,200);assert.equal(result.cache,"no-store");assert.equal(result.data.courses.length,2);
+    assert.deepEqual(Object.keys(result.data.courses[0]).sort(),["_id","category","name","title"]);
+    const legacy=await request("course");
+    assert.equal(legacy.status,200);assert.equal(legacy.data.find(c=>c._id===courseId).videoId,fixture.videoId);
+    assert.equal(legacy.data.find(c=>c._id===courseId).internalNote,undefined);
+    assert.equal((await request("course/"+courseId)).data.videoId,fixture.videoId);
+    assert.equal((await request("course/invalid")).status,400);
+    assert.equal((await request("course/"+new mongoose.Types.ObjectId())).status,404);
+    const path="catalog/"+courseId+"/video";
+    assert.equal((await request("catalog?limit=10000")).status,400);
+    assert.equal((await request(path)).status,401);
+    assert.equal((await request(path,{cookie:"aaroh_session_dev="+"a".repeat(64)})).status,401);
+    assert.equal((await request(path,{cookie:ca+"; "+ca})).status,401);
+    const signed=await request(path,{cookie:ca});
+    assert.equal(signed.status,200);assert.equal(signed.cache,"no-store");
+    assert.deepEqual(signed.data,{course:{_id:courseId,name:fixture.name,title:fixture.title,category:fixture.category},videoId:fixture.videoId});
+    assert.equal((await request("catalog/"+String(bad._id)+"/video",{cookie:ca})).data.videoId,null);
+    assert.equal((await request(path+"?userId=other",{cookie:ca})).status,400);
+    assert.equal((await request("catalog/invalid/video",{cookie:ca})).status,400);
+    assert.equal((await request("catalog/"+new mongoose.Types.ObjectId()+"/video",{cookie:ca})).status,404);
+    // Bounded reads fail explicitly, rather than silently truncating or returning all documents.
+    const extras=await Course.insertMany(Array.from({length:100},(_,i)=>({...fixture,title:"Bound test "+i})));
+    assert.equal((await request("catalog")).status,503);
+    assert.equal((await request("course")).status,503);
+    await Course.deleteMany({_id:{$in:extras.map(x=>x._id)}});
+    assert.equal((await request("catalog")).data.courses.length,2);
+  });
+  await t.test("contact message explicit validation, origin/content type, persisted fields and separate limit",async()=>{
+    const Contact=require("../models/Contact.model");
+    const body={username:" Fictional contact ",email:"qa-contact-"+suffix+"@example.invalid",message:" Fictional support message "};
+    const route="form/contact";
+    assert.equal((await request(route,{body,requestOrigin:"https://foreign.example.invalid"})).status,403);
+    assert.equal((await request(route,{body,mime:"text/plain"})).status,415);
+    assert.equal((await request(route,{body:{...body,extra:"untrusted"}})).status,400);
+    assert.equal((await request(route,{body:{...body,email:"invalid"}})).status,400);
+    assert.equal((await request(route,{body:{...body,username:{"$ne":""}}})).status,400);
+    assert.equal((await request(route,{body:{...body,message:"x".repeat(2001)}})).status,400);
+    const result=await request(route,{body});
+    assert.equal(result.status,200);assert.equal(result.data.recorded,true);assert.equal(result.cache,"no-store");
+    const stored=await Contact.findOne({email:body.email}).lean();
+    assert.equal(stored.username,"Fictional contact");assert.equal(stored.message,"Fictional support message");
+    assert.deepEqual(Object.keys(stored).sort(),["__v","_id","createdAt","email","message","updatedAt","username"]);
+    assert.equal(await Contact.countDocuments({email:body.email}),1);
+    // Invalid same-email requests consumed three of the five allowed attempts.
+    assert.equal((await request(route,{body})).status,200);
+    const rejected=await request(route,{body});
+    assert.equal(rejected.status,429);assert(Number(rejected.retry)>0);
+    assert.equal(await Contact.countDocuments({email:body.email}),2);
+  });
+
   await t.test("expired token fails; logout clears cookie and revokes previously supplied token",async()=>{
     await User.updateOne({email:a},{$set:{sessionExpiresAt:new Date(Date.now()-1000)}});
     assert.equal((await request("learning/session",{cookie:ca})).status,401);
+    assert.equal((await request("catalog/"+courseId+"/video",{cookie:ca})).status,401);
     assert.equal((await save(ca,{courseId:"data-foundations",lessonIndex:0,choice:0})).status,401);
     const response=await request("learning/logout",{cookie:cb,body:{}});assert.equal(response.status,200);assert.match(response.cookie,/Expires=Thu, 01 Jan 1970/);
     assert.equal((await request("learning/session",{cookie:cb})).status,401);
+    assert.equal((await request("catalog/"+courseId+"/video",{cookie:cb})).status,401);
     assert.equal((await User.findOne({email:b})).sessionDigest,undefined);
   });
   await t.test("legacy and new credential endpoints share bounded throttling",async()=>{

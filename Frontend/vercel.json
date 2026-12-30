@@ -9,6 +9,22 @@
       "destination": "https://educatsy-3rtz.onrender.com/api/user/:path*"
     },
     {
+      "source": "/api/catalog/:path*",
+      "destination": "https://educatsy-3rtz.onrender.com/api/catalog/:path*"
+    },
+    {
+      "source": "/api/catalog",
+      "destination": "https://educatsy-3rtz.onrender.com/api/catalog"
+    },
+    {
+      "source": "/api/form/:path*",
+      "destination": "https://educatsy-3rtz.onrender.com/api/form/:path*"
+    },
+    {
+      "source": "/contact",
+      "destination": "/index.html"
+    },
+    {
       "source": "/explore",
       "destination": "/index.html"
     },

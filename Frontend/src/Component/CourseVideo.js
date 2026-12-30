@@ -1,24 +1,8 @@
-import React from "react";
-import YouTube from "react-youtube";
+import React,{useState} from "react";
 
-function CourseVideo({ videoId }) {
-  const opts = {
-    height: "450",
-    width: "1000",
-    playerVars: {
-      autoplay: 0,
-    },
-  };
-
-  return (
-    <>
-      <div className="bg-gray-900 w-screen mx-10 mt-10 ">
-        <div className="mx-5 max-w-1/2">
-          <YouTube videoId={videoId} opts={opts} />
-        </div>
-      </div>
-    </>
-  );
+export default function CourseVideo({videoId}){
+    const [loaded,setLoaded]=useState(false);
+    if(typeof videoId!=="string"||!/^[A-Za-z0-9_-]{11}$/.test(videoId))return <p role="status">No valid video is configured for this course.</p>;
+    // No external media request until a signed-in learner explicitly selects playback.
+    return loaded?<iframe className="al-course-player" title="Course video" src={"https://www.youtube-nocookie.com/embed/"+videoId} referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>:<div className="al-course-placeholder"><p>YouTube playback is provided by an external publisher.</p><button className="al-button" onClick={()=>setLoaded(true)}>Load video</button></div>;
 }
-
-export default CourseVideo;
