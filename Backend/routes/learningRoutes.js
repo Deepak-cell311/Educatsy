@@ -1,7 +1,7 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
-const { account,progress,sessionFilter,issueSession,clearSessionCookie } = require("../lib/session");
+const { account,progress,preferences,bookmarks,sessionFilter,issueSession,clearSessionCookie } = require("../lib/session");
 const { sameOrigin } = require("../lib/request-guards");
 // Stable starter course/lesson indexes. This public practice quiz isn't an exam;
 // the server checks the submitted choice and only stores known completion keys.
@@ -57,6 +57,32 @@ module.exports = function learningRoutes({origins,dev,throttle}) {
     const user = await User.findOneAndUpdate(filter,{$addToSet:{learningCompleted:courseId+"-"+lessonIndex}},{new:true});
     if (!user) return unauthorized(res);
     res.json({progress:progress(user)});
+  }));
+  router.post("/preferences",wrap(async(req,res)=>{
+    const filter = sessionFilter(req,dev);
+    if (!filter) return unauthorized(res);
+    const {goal,minutes} = req.body || {};
+    if (Object.keys(req.body || {}).length !== 2 || !["Any skill","DevOps","Development","Data"].includes(goal) || ![5,10,20,30].includes(minutes)) {
+      return res.status(422).json({message:"Choose a supported goal and time."});
+    }
+    const user = await User.findOneAndUpdate(filter,{$set:{studyGoal:goal,studyMinutes:minutes}},{new:true,runValidators:true});
+    if (!user) return unauthorized(res);
+    res.json({preferences:preferences(user)});
+  }));
+  router.post("/bookmarks",wrap(async(req,res)=>{
+    const filter = sessionFilter(req,dev);
+    if (!filter) return unauthorized(res);
+    const {courseId,lessonIndex,saved} = req.body || {};
+    if (Object.keys(req.body || {}).length !== 3 || typeof courseId !== "string" || !Object.hasOwn(answers,courseId) ||
+        !Number.isInteger(lessonIndex) || lessonIndex < 0 || lessonIndex >= answers[courseId].length || typeof saved !== "boolean") {
+      return res.status(422).json({message:"Choose a known lesson and save or remove it."});
+    }
+    const key = courseId+"-"+lessonIndex;
+    // At most one entry per known lesson. Repeated requests are idempotent.
+    const update = saved ? {$addToSet:{savedLessons:key}} : {$pull:{savedLessons:key}};
+    const user = await User.findOneAndUpdate(filter,update,{new:true});
+    if (!user) return unauthorized(res);
+    res.json({bookmarks:bookmarks(user)});
   }));
   return router;
 };

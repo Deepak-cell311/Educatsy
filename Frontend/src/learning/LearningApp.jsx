@@ -6,6 +6,7 @@ import { retrieveAnswer } from "./assistant";
 import { readProgress, completed, markComplete } from "./progress";
 import PracticeLab from "./PracticeLab";
 import { goals, budgets, studyPlan, learningSummary } from "./studyPlan";
+import { readStudy, persistStudy, validPreferences, validBookmarks } from "./studyStorage";
 import "./learning.css";
 
 const categories = ["All", "Development", "DevOps", "Data"];
@@ -375,7 +376,7 @@ function Assistant({ compact = false }) {
     </section>
   );
 }
-function LessonPage({ progress, saveProgress, accountMode, accountLoading }) {
+function LessonPage({ progress, saveProgress, accountMode, accountLoading, bookmarks, saveBookmark }) {
   const { id } = useParams();
   const course = courses.find((item) => item.id === id);
   const { search } = useLocation();
@@ -389,6 +390,7 @@ function LessonPage({ progress, saveProgress, accountMode, accountLoading }) {
   const [selected, setSelected] = useState(initial),
     [choice, setChoice] = useState(null);
   const [saving,setSaving] = useState(false), [saveError,setSaveError] = useState("");
+  const [bookmarkBusy,setBookmarkBusy] = useState(false), [bookmarkMessage,setBookmarkMessage] = useState("");
   if (!course)
     return (
       <main className="al-wrap al-page">
@@ -421,7 +423,7 @@ function LessonPage({ progress, saveProgress, accountMode, accountLoading }) {
           {course.lessons.map((item, index) => (
             <button
               key={item.id}
-              disabled={saving}
+              disabled={saving || bookmarkBusy}
               className={selected === index ? "active" : ""}
               onClick={() => {
                 setSelected(index);
@@ -443,6 +445,16 @@ function LessonPage({ progress, saveProgress, accountMode, accountLoading }) {
             LESSON {selected + 1} OF {course.lessons.length}
           </span>
           <h2>{lesson.title}</h2>
+          <div className="al-bookmark-control">
+            <button className="al-button al-outline" type="button" disabled={bookmarkBusy} aria-pressed={bookmarks.includes(course.id+"-"+selected)}
+              onClick={async()=>{
+                setBookmarkBusy(true);setBookmarkMessage("");
+                try { await saveBookmark({courseId:course.id,lessonIndex:selected,saved:!bookmarks.includes(course.id+"-"+selected)}); }
+                catch(e) { setBookmarkMessage(e.message); }
+                finally { setBookmarkBusy(false); }
+              }}>{bookmarks.includes(course.id+"-"+selected) ? "Remove saved lesson" : "Save lesson"}</button>
+            {bookmarkMessage && <p role="alert" className="al-auth-error">{bookmarkMessage}</p>}
+          </div>
           <p className="al-lesson-text">{lesson.text}</p>
           {lesson.lab && <PracticeLab key={lesson.id} lab={lesson.lab} />}
           <div className="al-quiz">
@@ -481,6 +493,7 @@ function LessonPage({ progress, saveProgress, accountMode, accountLoading }) {
             {done && selected < course.lessons.length - 1 && (
               <button
                 className="al-button al-outline"
+                disabled={bookmarkBusy}
                 onClick={() => {
                   setSelected(selected + 1);
                   setChoice(null);
@@ -495,8 +508,14 @@ function LessonPage({ progress, saveProgress, accountMode, accountLoading }) {
     </main>
   );
 }
-function StudyDashboard({ progress, accountMode }) {
-  const [goal,setGoal]=useState("Any skill"), [budget,setBudget]=useState(20);
+function StudyDashboard({ progress, accountMode, preferences, bookmarks, savePreferences }) {
+  const [goal,setGoal]=useState(preferences.goal), [budget,setBudget]=useState(preferences.minutes);
+  const [busy,setBusy]=useState(false),[message,setMessage]=useState(""),[failed,setFailed]=useState(false);
+  const saved=bookmarks.flatMap(key=>{
+    const course=courses.find(c=>key.startsWith(c.id+"-"));
+    const index=Number(key.slice(key.lastIndexOf("-")+1));
+    return course?.lessons[index] ? [{course,index,lesson:course.lessons[index]}] : [];
+  });
   const summary=learningSummary(progress);
   const plan=studyPlan(progress,goal,budget);
   const used=plan.reduce((sum,item)=>sum+item.minutes,0);
@@ -510,14 +529,27 @@ function StudyDashboard({ progress, accountMode }) {
       <h2>Plan your next study session</h2>
       <p>Select your learning goal and available time. Suggestions use your {accountMode?"account":"guest"} progress and estimated lesson durations, not an assessment of your ability.</p>
       <div className="al-lab-controls">
-        <label>Learning goal<select aria-label="Learning goal" value={goal} onChange={e=>setGoal(e.target.value)}>{goals.map(g=><option key={g}>{g}</option>)}</select></label>
-        <label>Available minutes<select aria-label="Available minutes" value={budget} onChange={e=>setBudget(Number(e.target.value))}>{budgets.map(b=><option key={b}>{b}</option>)}</select></label>
+        <label>Learning goal<select aria-label="Learning goal" value={goal} disabled={busy} onChange={e=>setGoal(e.target.value)}>{goals.map(g=><option key={g}>{g}</option>)}</select></label>
+        <label>Available minutes<select aria-label="Available minutes" value={budget} disabled={busy} onChange={e=>setBudget(Number(e.target.value))}>{budgets.map(b=><option key={b}>{b}</option>)}</select></label>
       </div>
+      <button type="button" className="al-button al-outline" disabled={busy || (goal===preferences.goal && budget===preferences.minutes)}
+        onClick={async()=>{
+          setBusy(true);setMessage("");setFailed(false);
+          try {await savePreferences({goal,minutes:budget});setMessage("Study preferences saved.");}
+          catch(e) {setFailed(true);setMessage(e.message);}
+          finally{setBusy(false);}
+        }}>{busy?"Saving…":"Save study preferences"}</button>
+      {message && <p role={failed?"alert":"status"}>{message}</p>}
       <p className="al-plan-time">{used} of {budget} estimated minutes</p>
       {plan.length ? <ol className="al-plan-list">{plan.map(item=><li key={item.courseId+"-"+item.lessonId}>
         <div><Link to={"/learn/"+item.courseId+"?lesson="+(item.index+1)}>{item.lessonTitle}</Link><small>{item.courseTitle} · {item.reason}</small></div><span>{item.minutes} min</span>
       </li>)}</ol> : <p>No unfinished lesson fits this goal and time. Choose more time or another goal, or review completed lessons.</p>}
-      <p className="al-muted">Recommendations are rule-based and recalculate from current progress. Your goal and time selection are not stored.</p>
+      <p className="al-muted">Recommendations are rule-based and recalculate from current progress. Save your choices to {accountMode?"your account":"this browser"} for next time.</p>
+    </div>
+    <div className="al-study-plan">
+      <h2>Saved lessons</h2>
+      <p>Return directly to lessons you bookmarked. {accountMode?"Saved to your account.":"Guest bookmarks stay on this browser."}</p>
+      {saved.length ? <ul className="al-plan-list">{saved.map(({course,index,lesson})=><li key={course.id+"-"+index}><div><Link to={"/learn/"+course.id+"?lesson="+(index+1)}>{lesson.title}</Link><small>{course.title}</small></div></li>)}</ul> : <p>No saved lessons yet. Open a lesson and select Save lesson.</p>}
     </div>
   </section>;
 }
@@ -648,13 +680,27 @@ function Landing({ progress, accountMode }) {
 export default function LearningApp() {
   const location = useLocation();
   const [guestProgress, setGuestProgress] = useState(readProgress);
-  const {authUser,authStatus,accountProgress,accountError,completeLesson} = useAuth();
+  const [guestStudy,setGuestStudy]=useState(readStudy);
+  const {authUser,authStatus,accountProgress,accountError,completeLesson,accountPreferences,accountBookmarks,savePreferences,saveBookmark} = useAuth();
   const accountMode = Boolean(authUser);
   const accountLoading = authStatus === "loading";
   const progress = accountMode ? accountProgress || {} : accountLoading ? {} : guestProgress;
   const saveProgress = (course,index,choice) => accountMode
     ? completeLesson(course.id,index,choice)
     : setGuestProgress(previous=>markComplete(previous,course,index));
+  const preferences=accountMode ? validPreferences(accountPreferences) : guestStudy.preferences;
+  const bookmarks=accountMode ? validBookmarks(accountBookmarks) : guestStudy.bookmarks;
+  const saveStudyPreferences=async value=>{
+    if(accountMode) return savePreferences(value);
+    const updated={...guestStudy,preferences:validPreferences(value)};
+    setGuestStudy(persistStudy(updated));
+  };
+  const updateBookmark=async ({courseId,lessonIndex,saved})=>{
+    if(accountMode) return saveBookmark({courseId,lessonIndex,saved});
+    const key=courseId+"-"+lessonIndex;
+    const updated={...guestStudy,bookmarks:saved?validBookmarks([...guestStudy.bookmarks,key]):guestStudy.bookmarks.filter(k=>k!==key)};
+    setGuestStudy(persistStudy(updated));
+  };
   const path = location.pathname.toLowerCase();
   const onlyStarted =
     new URLSearchParams(location.search).get("view") === "progress";
@@ -672,6 +718,8 @@ export default function LearningApp() {
           saveProgress={saveProgress}
           accountMode={accountMode}
           accountLoading={accountLoading}
+          bookmarks={bookmarks}
+          saveBookmark={updateBookmark}
         />
       ) : path === "/explore" ? (
         <main>
@@ -686,7 +734,7 @@ export default function LearningApp() {
               Free starter lessons with knowledge checks. {accountMode ? "Your account progress syncs across devices." : "Guest progress stays on this browser."}
             </p>
           </div>
-          {onlyStarted && <StudyDashboard progress={progress} accountMode={accountMode} />}
+          {onlyStarted && <StudyDashboard key={authUser?._id || ":guest"} progress={progress} accountMode={accountMode} preferences={preferences} bookmarks={bookmarks} savePreferences={saveStudyPreferences} />}
           {onlyStarted && (
             <div className="al-wrap al-progress-nav"><Link className="al-back" to="/explore">
               ← Browse all paths

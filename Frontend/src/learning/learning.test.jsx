@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { AuthContext } from "../context/authprovider";
 import LearningApp from "./LearningApp";
@@ -147,4 +147,23 @@ test("SQL simulation filters and sorts actual fixture rows", () => {
   fireEvent.change(screen.getByLabelText("Order"),{target:{value:"desc"}});
   expect(screen.getByText(/2 matching rows · Target query matched/)).toBeVisible();
   expect(screen.getAllByRole("row").map(row=>row.textContent)).toEqual(["LearnerActiveScore","AshaYes82","KabirYes75"]);
+});
+
+
+test("guest saves goal/time and bookmark and restores across remount", async ()=>{
+  const first=open("/explore?view=progress");
+  fireEvent.change(screen.getByLabelText("Learning goal"),{target:{value:"Data"}});
+  fireEvent.change(screen.getByLabelText("Available minutes"),{target:{value:"30"}});
+  fireEvent.click(screen.getByRole("button",{name:"Save study preferences"}));
+  await waitFor(()=>expect(screen.getByText("Study preferences saved.")).toBeVisible());
+  first.unmount();
+  const second=open("/learn/linux-devops");
+  fireEvent.click(screen.getByRole("button",{name:"Save lesson",exact:true}));
+  await waitFor(()=>expect(screen.getByRole("button",{name:"Remove saved lesson"})).toHaveAttribute("aria-pressed","true"));
+  second.unmount();
+  open("/explore?view=progress");
+  expect(screen.getByLabelText("Learning goal")).toHaveValue("Data");
+  expect(screen.getByLabelText("Available minutes")).toHaveValue("30");
+  const saved=screen.getByRole("heading",{name:"Saved lessons"}).parentElement;
+  expect(saved.querySelector("a")).toHaveAttribute("href","/learn/linux-devops?lesson=1");
 });

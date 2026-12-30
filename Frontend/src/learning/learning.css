@@ -1342,3 +1342,8 @@
 .al-app > .al-wrap.al-muted,.al-app > .al-wrap.al-auth-error{display:block;margin:12px auto}
 .al-progress-nav{padding-top:4px}
 .al-progress-nav + .al-catalog{padding-top:24px}
+.al-bookmark-control { margin: 1rem 0; }
+.al-study-plan + .al-study-plan { margin-top: 1rem; }
+.al-study-plan > .al-button { margin: 0.5rem 0; }
+.al-study-plan ul.al-plan-list { display:block; margin:0; list-style:disc; font-size:14px; }
+.al-study-plan ul.al-plan-list li { list-style:disc; }

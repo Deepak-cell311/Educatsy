@@ -15,6 +15,9 @@ const userSchema = new mongoose.Schema({
   },
   sessionDigest: { type: String, index: { unique: true, sparse: true } },
   sessionExpiresAt: Date,
+  studyGoal: { type: String, enum: ["Any skill", "DevOps", "Development", "Data"], default: "Any skill" },
+  studyMinutes: { type: Number, enum: [5,10,20,30], default: 20 },
+  savedLessons: { type: [String], default: [] },
   learningCompleted: { type: [String], default: [] },
   password: {
     type: String,

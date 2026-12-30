@@ -60,10 +60,36 @@ test("real HTTP + Mongo learning account/session boundary",async t=>{
     assert.deepEqual((await request("learning/session",{cookie:cb})).data.progress,{});
     assert.equal((await request("learning/progress",{body:{courseId:"data-foundations",lessonIndex:0,choice:0},cookie:ca,requestOrigin:"https://evil.example.invalid"})).status,403);
   });
+  await t.test("study preferences and bookmarks validated, scoped and idempotent",async()=>{
+    const pref=(cookie,body,opts={})=>request("learning/preferences",{cookie,body,...opts});
+    const mark=(cookie,body,opts={})=>request("learning/bookmarks",{cookie,body,...opts});
+    const pick={courseId:"data-foundations",lessonIndex:2,saved:true};
+    assert.equal((await pref(undefined,{goal:"Data",minutes:10})).status,401);
+    assert.equal((await mark(undefined,pick)).status,401);
+    assert.equal((await pref(ca,{goal:"Data",minutes:10,userId:"other"})).status,422);
+    assert.equal((await pref(ca,{goal:"Data",minutes:"10"})).status,422);
+    assert.equal((await pref(ca,{goal:"Unknown",minutes:10})).status,422);
+    assert.equal((await mark(ca,{...pick,lessonIndex:4})).status,422);
+    assert.equal((await mark(ca,{...pick,saved:"true"})).status,422);
+    assert.equal((await mark(ca,{...pick,userId:"other"})).status,422);
+    assert.equal((await pref(ca,{goal:"Data",minutes:10},{requestOrigin:"https://foreign.example.invalid"})).status,403);
+    assert.deepEqual((await pref(ca,{goal:"Data",minutes:10})).data.preferences,{goal:"Data",minutes:10});
+    const results=await Promise.all([mark(ca,pick),mark(ca,pick),mark(ca,{courseId:"linux-devops",lessonIndex:0,saved:true})]);
+    assert(results.every(r=>r.status===200));
+    const accountA=(await request("learning/session",{cookie:ca})).data;
+    assert.deepEqual(accountA.preferences,{goal:"Data",minutes:10});
+    assert.deepEqual(accountA.bookmarks.sort(),["data-foundations-2","linux-devops-0"]);
+    const accountB=(await request("learning/session",{cookie:cb})).data;
+    assert.deepEqual(accountB.preferences,{goal:"Any skill",minutes:20});assert.deepEqual(accountB.bookmarks,[]);
+    assert.deepEqual((await mark(ca,{...pick,saved:false})).data.bookmarks,["linux-devops-0"]);
+    assert.deepEqual((await mark(ca,{...pick,saved:false})).data.bookmarks,["linux-devops-0"]);
+  });
   await t.test("new login rotates old token; old token cannot mutate; durable progress resumes",async()=>{
     const old=ca;const response=await signIn(a);ca=pair(response);assert.notEqual(ca,old);
-    assert.equal(Object.keys(response.data.progress).length,3);assert.equal((await request("learning/session",{cookie:old})).status,401);
+    assert.deepEqual(response.data.preferences,{goal:"Data",minutes:10});assert.deepEqual(response.data.bookmarks,["linux-devops-0"]);assert.equal(Object.keys(response.data.progress).length,3);assert.equal((await request("learning/session",{cookie:old})).status,401);
     assert.equal((await save(old,{courseId:"data-foundations",lessonIndex:0,choice:0})).status,401);
+    assert.equal((await request("learning/preferences",{cookie:old,body:{goal:"Development",minutes:5}})).status,401);
+    assert.equal((await request("learning/bookmarks",{cookie:old,body:{courseId:"linux-devops",lessonIndex:0,saved:false}})).status,401);
   });
   await t.test("password change invalidates session; retired reset never changes credentials",async()=>{
     assert.equal((await request("user/reset-password",{body:{email:a,newPassword:next}})).status,410);

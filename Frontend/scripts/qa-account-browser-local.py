@@ -58,6 +58,16 @@ with sync_playwright() as pw:
         assert p.evaluate("localStorage.getItem('Users')") is None
         p.screenshot(path=str(out/f"signin-{W}.png"),full_page=True)
         click_quiz(p,"linux-devops","pwd")
+        p.get_by_role("button",name="Save lesson",exact=True).click()
+        expect(p.get_by_role("button",name="Remove saved lesson")).to_be_visible()
+        p.goto(base+"/explore?view=progress")
+        p.get_by_label("Learning goal").select_option("DevOps")
+        p.get_by_label("Available minutes").select_option("10")
+        p.get_by_role("button",name="Save study preferences").click()
+        expect(p.get_by_text("Study preferences saved.")).to_be_visible()
+        p.reload()
+        expect(p.get_by_label("Learning goal")).to_have_value("DevOps")
+        expect(p.get_by_label("Available minutes")).to_have_value("10")
         p.goto(base+"/signup")
         expect(p.get_by_role("heading",name="Create your account")).to_be_visible()
         p.screenshot(path=str(out/f"signup-{W}.png"),full_page=True)
@@ -68,6 +78,8 @@ with sync_playwright() as pw:
         signin(p)
         expect(p.get_by_text("No started paths yet.",exact=False)).to_be_visible()
         assert p.request.get(base+"/api/learning/session").json()["progress"]=={}
+        assert p.request.get(base+"/api/learning/session").json()["bookmarks"]==[]
+        expect(p.get_by_label("Learning goal")).to_have_value("Any skill")
         click_quiz(p,"data-foundations","Primary key")
         assert p.request.get(base+"/api/learning/session").json()["progress"]=={"data-foundations-0":True}
         p.goto(base+"/learn/data-foundations?lesson=4")
@@ -92,11 +104,30 @@ with sync_playwright() as pw:
         p.get_by_label("Learning goal").select_option("Data")
         expect(p.get_by_role("link",name="Query filters",exact=True)).to_be_visible()
         expect(p.get_by_role("link",name="Lab: Filter a learner table",exact=True)).to_have_count(0)
+        p.get_by_label("Available minutes").select_option("30")
+        p.get_by_role("button",name="Save study preferences").click()
+        expect(p.get_by_text("Study preferences saved.")).to_be_visible()
+        p.goto(base+"/learn/data-foundations?lesson=4")
+        p.get_by_role("button",name="Save lesson",exact=True).click()
+        expect(p.get_by_role("button",name="Remove saved lesson")).to_be_visible()
+        p.goto(base+"/explore?view=progress")
+        expect(p.get_by_label("Learning goal")).to_have_value("Data")
+        expect(p.get_by_label("Available minutes")).to_have_value("30")
+        expect(p.get_by_role("link",name="Lab: Filter a learner table",exact=True)).to_be_visible()
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
         p.screenshot(path=str(out/f"account-progress-{W}.png"),full_page=True)
         c2,p2=context();signin(p2)
         expect(p2.get_by_role("link",name="SQL & Data Fundamentals",exact=True)).to_be_visible()
         assert p.request.get(base+"/api/learning/session").status==401
         assert p2.request.get(base+"/api/learning/session").json()["progress"]==expected
+        expect(p2.get_by_label("Learning goal")).to_have_value("Data")
+        expect(p2.get_by_label("Available minutes")).to_have_value("30")
+        saved=p2.get_by_role("link",name="Lab: Filter a learner table",exact=True)
+        expect(saved).to_be_visible()
+        saved.click()
+        p2.get_by_role("button",name="Remove saved lesson").click()
+        expect(p2.get_by_role("button",name="Save lesson",exact=True)).to_be_visible()
+        assert p2.request.get(base+"/api/learning/session").json()["bookmarks"]==[]
         old=c2.cookies()
         if W==390:p2.get_by_role("button",name="Open navigation").click()
         p2.get_by_role("button",name="Sign out",exact=True).click()
@@ -105,7 +136,7 @@ with sync_playwright() as pw:
         c2.add_cookies(old)
         assert p2.request.get(base+"/api/learning/session").status==401
         assert not errors,errors
-        print(f"PASS {W}x{H} real guest separation, signup/login, server progress, new lab and study plan, reload/new context, old token revocation, logout, no page errors",flush=True)
+        print(f"PASS {W}x{H} real guest separation, signup/login, server progress, study preferences and bookmarks, new lab, reload/new context, old token revocation, logout, no page errors",flush=True)
         c.close();c2.close()
     browser.close()
 s.shutdown()

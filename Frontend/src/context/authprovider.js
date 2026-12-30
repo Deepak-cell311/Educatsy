@@ -8,6 +8,7 @@ export default function Authprovider({ children }) {
   const [account, setAccount] = useState(null);
   const [authStatus, setAuthStatus] = useState("loading");
   const version = useRef(0);
+  const studyRequests = useRef(new Set());
   const [accountError,setAccountError] = useState("");
   useEffect(() => {
     // Invalidate unverified identity from earlier releases; never read it.
@@ -63,6 +64,26 @@ export default function Authprovider({ children }) {
       throw error;
     }
   };
-  return <AuthContext.Provider value={{authUser:account?.user || null,authStatus,accountProgress:account?.progress || {},accountError,login,logout,completeLesson}}>{children}</AuthContext.Provider>;
+  const saveStudy = async (path,body,field) => {
+    const request = version.current;
+    const key=request+":"+field;
+    if(studyRequests.current.has(key)) throw new Error("A save is already in progress. Check your saved settings shortly.");
+    studyRequests.current.add(key);
+    try {
+      const result = await accountRequest("learning/"+path,body);
+      if (request !== version.current) throw new Error("Your account changed. Check your saved learning settings.");
+      setAccount(previous => previous ? {...previous,[field]:result[field]} : previous);
+      return result[field];
+    } catch(error) {
+      if (request === version.current && error.status === 401) {
+        version.current++;
+        setAccount(null);
+        setAuthStatus("guest");
+        setAccountError("Your session expired. Sign in again to save study settings.");
+      }
+      throw error;
+    } finally { studyRequests.current.delete(key); }
+  };
+  return <AuthContext.Provider value={{authUser:account?.user || null,authStatus,accountProgress:account?.progress || {},accountPreferences:account?.preferences,accountBookmarks:account?.bookmarks || [],savePreferences:body=>saveStudy("preferences",body,"preferences"),saveBookmark:body=>saveStudy("bookmarks",body,"bookmarks"),accountError,login,logout,completeLesson}}>{children}</AuthContext.Provider>;
 }
 export const useAuth = () => useContext(AuthContext);

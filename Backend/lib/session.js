@@ -16,7 +16,9 @@ function sessionFilter(req, dev) {
 }
 const publicUser = user => ({ _id: user._id, username: user.username, email: user.email });
 const progress = user => Object.fromEntries((user.learningCompleted || []).map(key => [key,true]));
-const account = user => ({ user: publicUser(user), progress: progress(user) });
+const preferences = user => ({ goal: ["Any skill","DevOps","Development","Data"].includes(user.studyGoal) ? user.studyGoal : "Any skill", minutes: [5,10,20,30].includes(user.studyMinutes) ? user.studyMinutes : 20 });
+const bookmarks = user => [...new Set((user.savedLessons || []).filter(key => /^(linux-devops|web-development|data-foundations)-[0-3]$/.test(key)))];
+const account = user => ({ user: publicUser(user), progress: progress(user), preferences: preferences(user), bookmarks: bookmarks(user) });
 async function issueSession(user, res, dev) {
   const token = crypto.randomBytes(32).toString("hex");
   const saved = await User.findOneAndUpdate(
@@ -29,4 +31,4 @@ async function issueSession(user, res, dev) {
   return account(saved);
 }
 function clearSessionCookie(res, dev) { res.clearCookie(cookieName(dev), cookieOptions(dev)); }
-module.exports = { sessionFilter, issueSession, clearSessionCookie, account,progress };
+module.exports = { sessionFilter, issueSession, clearSessionCookie, account,progress,preferences,bookmarks };
