@@ -7,7 +7,7 @@ import Contact from "./pages/Contact";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import { Toaster } from "react-hot-toast";
-import { useAuth } from "./context/authprovider.js";
+import { useAuth } from "./context/authprovider.jsx";
 import ForgetPassword from "./Component/ForgetPassword";
 import CourseDetail from "./Component/CourseDetail";
 import Authentication from "./Component/authentication.jsx";

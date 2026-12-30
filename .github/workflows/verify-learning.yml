@@ -60,6 +60,14 @@ jobs:
         with:
           persist-credentials: false
       - run: npm ci --ignore-scripts
-      - run: CI=true npm test -- --watchAll=false --runInBand
-      - run: CI=true GENERATE_SOURCEMAP=false npm run build
-      - run: test -s build/index.html
+      - run: npm test
+      - run: npm run lint
+      - run: npm audit --audit-level=moderate
+      - name: Build and reject accidental environment exposure
+        shell: bash
+        run: |
+          VITE_QA_CANARY=aaroh-vite-canary-2b91 PAYMENT_SECRET=aaroh-secret-canary-2b91 npm run build
+          if grep -rF -e aaroh-vite-canary-2b91 -e aaroh-secret-canary-2b91 build; then
+            echo "Unexpected browser environment exposure"; exit 1
+          fi
+          test -s build/index.html

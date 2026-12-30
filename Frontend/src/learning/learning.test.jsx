@@ -7,7 +7,7 @@ import { retrieveAnswer } from "./assistant";
 const open = (path) =>
   render(
     <MemoryRouter initialEntries={[path]}>
-      <AuthContext.Provider value={{ authUser: null, logout: jest.fn() }}>
+      <AuthContext.Provider value={{ authUser: null, logout: vi.fn() }}>
         <Routes>
           <Route path="*" element={<LearningApp />} />
           <Route path="/learn/:id" element={<LearningApp />} />

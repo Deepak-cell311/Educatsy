@@ -76,5 +76,8 @@
       "source": "/forgetPassword",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "buildCommand": "npm run build",
+  "outputDirectory": "build",
+  "framework": "vite"
 }
