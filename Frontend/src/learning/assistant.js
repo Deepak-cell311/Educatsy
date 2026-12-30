@@ -34,7 +34,7 @@ const faq = [
     keywords:
       "progress saved complete completion dashboard device history reset",
     answer:
-      "Completed starter lessons are saved in this browser only. They do not sync across accounts or devices in this beta. Clearing browser data resets this progress.",
+      "Guest lessons stay in this browser. Sign in to save new completed starter lessons to your account and resume across devices. Guest progress is separate and is not automatically imported.",
     link: "/explore",
   },
   {

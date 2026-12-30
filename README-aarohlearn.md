@@ -1,6 +1,6 @@
 # AarohLearn — professional learning beta (formerly Educatsy)
 
-This is a local candidate built on the exact existing security PR
+This prepared beta is built on the exact existing security PR
 `f51c22baa57e63c15a2f5c31cfd034262715cabf`. The original repository and current live
 hostnames are preserved; no production configuration or account data is changed.
 The original account-security PR must be safely coordinated with its backend before
@@ -15,18 +15,14 @@ cd Frontend
 npm ci --ignore-scripts
 npm start
 ```
-Open localhost:3000. The new starter library and assistant work without a backend
-or external AI service; existing account, contact and legacy video course screens
-still use the older service, so **do not test those with real personal data**.
-Use a separate disposable backend when validating account flows. Keep the old
-security PR tests and rollout instructions in README.md.
+Open localhost:3000. Guest lessons and assistant work without external AI. For real account-backed starter progress, first start the disposable backend below. The CRA proxy points to local port 5000 rather than the hosted database. Legacy contact/video components may still call their existing remote service; avoid real personal data and use isolated fixtures. Keep the older account-safety notes in README.md.
 
 ### New starter experience
 - Responsive home, course library with title/category search, and My learning view.
 - 3 original beginner paths, 9 short lessons and 9 knowledge checks on Linux/DevOps,
   web development and SQL. No copied commercial course content or fabricated reviews.
 - Mark a lesson complete only after a correct check; a browser-local record
-  survives refresh. This is guest convenience state, not authenticated student data.
+  survives refresh for guests. Signed-in learners save completion to MongoDB through a server-issued session. Guest completion is separate and is not imported automatically.
 - Aaroh Assist: local information retrieval using tokenization, term-frequency and
   inverse-document-frequency weighting, cosine similarities, threshold and ambiguity
   abstention. Index contains five authored FAQ entries and nine lesson passages.
@@ -35,7 +31,7 @@ security PR tests and rollout instructions in README.md.
   The assistant is not an LLM. Chat history is only component memory; no transcript
   persisted. Never enter secrets or payment information.
 - New SVG brand mark/title/manifest, with route rewrites proposed for Vercel.
-  Legacy React routes and account-safety changes remain, not rebranded end-to-end yet.
+  Legacy video/contact routes are retained; sign-in/signup use the redesigned account flow.
 
 ## Technical map
 
@@ -43,7 +39,9 @@ security PR tests and rollout instructions in README.md.
 |---|---|
 | Frontend/src/learning/catalog.js | Original deterministic teaching content |
 | Frontend/src/learning/assistant.js | TF-IDF retrieval and abstention |
-| Frontend/src/learning/progress.js | Browser-local lesson completion |
+| Frontend/src/learning/progress.js | Browser-local guest completion |
+| Backend/lib/session.js, routes/learningRoutes.js | Server session, per-user Mongo progress and server-checked starter quiz |
+| Frontend/src/context/authprovider.js, services/account.js | Cookie-backed account state and same-origin API |
 | Frontend/src/learning/LearningApp.jsx | Homepage, catalog, lessons, support and progress views |
 | Frontend/src/learning/learning.css | Scoped responsive visual design |
 | Frontend/src/learning/learning.test.jsx | UI and retrieval tests |
@@ -60,9 +58,7 @@ using a verified build. The existing CRA stack has known maintenance/dependency
 limitations; plan a tested Vite migration and audit independently.
 
 ## Next releases (targets, not completed)
-1. Account-backed learning: real server-issued session, scoped course/progress
-   storage, CORS/CSRF/rate limit, validation, backend readiness, disposable DB tests,
-   and coordinated Render/Vercel preview after the existing account security gate.
+1. Account-backed starter learning: implemented and locally tested as below. Coordinated hosted deployment, legacy video authorization, distributed protection and live recovery verification remain open.
 2. Study tools: personalized path ranking against explicit goals and practice
    gaps; more original labs, quizzes with server-validated scoring, actual progress
    dashboard. No fake stats/certificates, unsafe code execution or copied content.
@@ -86,7 +82,41 @@ and saves synthetic screenshots. This tests the actual browser bundle, not
 the Vercel routing service or the existing backend.
 
 ### Visual identity update
-The starter UI uses navy, cobalt, white and warm amber rather than green. Existing legacy account screens are not part of this scoped redesign yet.
+The starter UI uses navy, cobalt, white and warm amber rather than green. Sign-in and signup now share the navy/cobalt visual system; some legacy video/contact screens still need redesign.
 The redesigned top navigation has an explicit Home/Explore/My learning/AI Assist/video courses structure, route-aware active state, and a mobile menu including account actions. Escape and route selection close the mobile menu; keyboard focus is preserved on Escape.
 ### Course-first learning home
-The home now uses a compact LMS layout: featured/continue learning card (based on actual local progress), the next incomplete lesson, real code sample thumbnails, a factual completion counter and course catalog immediately below. Support stays available with a direct link and local assistant. Resume links carry a validated lesson number. Original code examples are illustrative, not fabricated video or rating metadata.
+The home now uses a compact LMS layout: featured/continue learning card (based on actual guest or account progress), the next incomplete lesson, real code sample thumbnails, a factual completion counter and course catalog immediately below. Support stays available with a direct link and local assistant. Resume links carry a validated lesson number. Original code examples are illustrative, not fabricated video or rating metadata.
+
+
+## Server-backed learner beta (30 December 2026)
+
+The signup endpoint creates an account with bcrypt password hashing, then the learner signs in. The new `/api/learning/session` authenticates the existing password and generates a 256-bit random opaque cookie value, never placed in localStorage or returned in JSON. MongoDB stores only SHA-256 of the token and an eight-hour expiry. It uses a sparse unique digest index, not a TTL index on the user collection (which would delete user records). There is one active session per learner; signing in on a second device revokes the first, and password change or logout invalidates the old token. Guest lessons remain available separately. No password recovery email is configured.
+
+`POST /api/learning/progress` validates the known course, zero-based lesson index and choice against server-owned starter quiz answers. The user's session digest and expiry are part of the atomic MongoDB update (no client-supplied user ID). `$addToSet` makes concurrent or repeated completions monotonic. The practice quizzes are not proctored exams; answers are part of public authored learning content. No paid course access claims. Legacy video course API is still public and does not prove enrollment or paywall security.
+
+### Local setup (fictional data only)
+
+Start a separate disposable MongoDB 7 instance bound to loopback; the QA port/database below are intentionally distinct from production. Do not copy real connection strings or database contents. From the repo root:
+
+```bash
+cd Backend
+npm ci --ignore-scripts
+HOST=127.0.0.1 PORT=5000 NODE_ENV=development AAROH_DEV_COOKIE=1 \
+  MONGO_URI=mongodb://127.0.0.1:27029/aaroh_disposable_qa \
+  FRONTEND_ORIGINS=http://127.0.0.1:3000 npm start
+```
+
+In another terminal run the frontend commands above. CRA proxies relative account requests to 127.0.0.1:5000. The development cookie is accepted only with the explicit non-production loopback binding. Production defaults to a host-only Secure, HttpOnly, SameSite=Strict cookie with the __Host- prefix. The frontend uses same-origin `/api/user/*` and `/api/learning/*` Vercel rewrites to the existing Render origin; the hosted rewrite/cookie behavior is **not yet verified**. Exact frontend origin allowlist and JSON checks apply to credential/account writes, not just CORS. The lightweight bounded process-local email/global throttle shares limits across credential endpoints; it is not distributed, and a denied account can be temporarily rate limited. Use actual edge/distributed abuse controls for public production. Never add a wildcard preview origin.
+
+### Verification
+
+Run the legacy eight HTTP/model-double tests (`cd Backend && npm test`) and the separate actual database integration (only when starting the disposable local database and API above):
+```bash
+cd Backend
+AAROH_DISPOSABLE_TEST=yes MONGO_URI=mongodb://127.0.0.1:27029/aaroh_disposable_qa \
+  node --test tests/learning-real-mongo.integration.js
+```
+
+Actual MongoDB 7.0.24 test: eight subtests plus parent (9/9), including signup/forged session denial, exact Origin/JSON, token digest only, wrong quiz/forged account ID denial, atomic repeated/concurrent completion, account isolation, rotated/expired session rejection, current-password revocation, logout and shared throttle. Separate loopback production-mode HTTP test confirmed host-only Secure/HttpOnly/Strict cookie attributes without claiming deployed HTTPS. On desktop 1440×900 and mobile 390×844, actual production CRA bundle + same-origin local test proxy + real API/Mongo completed fictional guest separation, signup/login, server-backed progress, reload and fresh browser context, old token revocation and logout; no page error. Browser test `Frontend/scripts/qa-account-browser-local.py` requires `AAROH_DISPOSABLE_TEST=yes QA_CHROMIUM_PATH=/path/to/chromium` and a fresh production build in Frontend/build, starts local port 3000 itself, and requires the isolated API on 5000. Never run against the live service.
+
+Before release: confirm verified usable database backup/recovery and current Render configuration, verify actual deployment with secure same-site rewrite and exact allowlisted HTTPS origin, run disposable hosted preview signup/session/progress/logout with fictional accounts, then coordinate backend-first/frontend promotion and rollback. The old insecure password-reset route remains retired. Historical credential-shaped comments in server source have been removed; rotate genuine historical credentials rather than assuming removal from current source revokes them. No production rollout, live real customer data, full dependency audit, billing, verified email ownership or multi-session session manager is claimed.

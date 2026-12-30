@@ -1,7 +1,7 @@
 import argparse
 import http.server, threading, re
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 parser = argparse.ArgumentParser(description='Run local-only frontend smoke with a disposable HTTP server')
 parser.add_argument('--build-dir', type=Path, required=True)
 parser.add_argument('--chromium', required=True)
@@ -51,9 +51,9 @@ with sync_playwright() as p:
    assert page.get_by_role("navigation",name="Main navigation").get_by_role("link",name="Home").get_attribute("aria-current") == "page"
   page.screenshot(path=str(out/f'AarohLearn-home-{width}.png'),full_page=True)
   page.goto(url+'/explore')
-  assert page.get_by_role('status').inner_text()=='3 learning paths'
+  expect(page.get_by_role('status')).to_have_text('3 learning paths')
   page.get_by_role('button',name='DevOps',exact=True).click()
-  assert page.get_by_role('status').inner_text()=='1 learning path'
+  expect(page.get_by_role('status')).to_have_text('1 learning path')
   page.get_by_role('searchbox',name='Search courses').fill('qwerty')
   page.get_by_text('No matching paths.',exact=False).wait_for()
   page.get_by_role('searchbox',name='Search courses').fill('')
@@ -69,7 +69,7 @@ with sync_playwright() as p:
   page.get_by_role('link',name='Resume lesson').click()
   page.get_by_role('heading',name='Permissions').wait_for()
   page.goto(url+'/explore?view=progress')
-  assert page.get_by_role('status').inner_text()=='1 learning path'
+  expect(page.get_by_role('status')).to_have_text('1 learning path')
   page.goto(url+'/support');page.get_by_label('Ask Aaroh Assist').fill('what is chmod?')
   page.get_by_role('button',name='Send').click()
   page.get_by_text('Linux & DevOps Foundations — Permissions',exact=True).wait_for()

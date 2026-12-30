@@ -373,7 +373,7 @@ function Assistant({ compact = false }) {
     </section>
   );
 }
-function LessonPage({ progress, setProgress }) {
+function LessonPage({ progress, saveProgress, accountMode, accountLoading }) {
   const { id } = useParams();
   const course = courses.find((item) => item.id === id);
   const { search } = useLocation();
@@ -386,6 +386,7 @@ function LessonPage({ progress, setProgress }) {
       : 0;
   const [selected, setSelected] = useState(initial),
     [choice, setChoice] = useState(null);
+  const [saving,setSaving] = useState(false), [saveError,setSaveError] = useState("");
   if (!course)
     return (
       <main className="al-wrap al-page">
@@ -395,6 +396,13 @@ function LessonPage({ progress, setProgress }) {
     );
   const lesson = course.lessons[selected];
   const done = completed(progress, course, selected);
+  const save = () => {
+    setSaveError("");
+    if (accountMode) {
+      setSaving(true);
+      saveProgress(course,selected,choice).catch(e=>setSaveError(e.message)).finally(()=>setSaving(false));
+    } else saveProgress(course,selected,choice);
+  };
   return (
     <main className="al-wrap al-page">
       <Link className="al-back" to="/explore">
@@ -411,6 +419,7 @@ function LessonPage({ progress, setProgress }) {
           {course.lessons.map((item, index) => (
             <button
               key={item.title}
+              disabled={saving}
               className={selected === index ? "active" : ""}
               onClick={() => {
                 setSelected(index);
@@ -425,7 +434,7 @@ function LessonPage({ progress, setProgress }) {
               {item.title}
             </button>
           ))}
-          <p className="al-muted">Progress is local to this browser.</p>
+          <p className="al-muted">{accountMode ? "Progress is saved to your account." : "Guest progress is local to this browser."}</p>
         </aside>
         <article className="al-lesson-main">
           <span className="al-pill">
@@ -460,13 +469,12 @@ function LessonPage({ progress, setProgress }) {
             )}
             <button
               className="al-button"
-              disabled={choice !== lesson.answer || done}
-              onClick={() =>
-                setProgress(markComplete(progress, course, selected))
-              }
+              disabled={choice !== lesson.answer || done || saving || accountLoading}
+              onClick={save}
             >
-              {done ? "Lesson completed ✓" : "Mark complete"}
+              {done ? "Lesson completed ✓" : saving ? "Saving…" : "Mark complete"}
             </button>
+            {saveError && <p role="alert" className="al-auth-error">{saveError}</p>}
             {done && selected < course.lessons.length - 1 && (
               <button
                 className="al-button al-outline"
@@ -484,7 +492,7 @@ function LessonPage({ progress, setProgress }) {
     </main>
   );
 }
-function Landing({ progress }) {
+function Landing({ progress, accountMode }) {
   const total = courses.reduce((sum, course) => sum + course.lessons.length, 0);
   const completedCount = courses.reduce(
     (sum, course) =>
@@ -571,7 +579,7 @@ function Landing({ progress }) {
               <span style={{ width: (100 * completedCount) / total + "%" }} />
             </div>
             <p className="al-summary-description">
-              Starter progress is saved in this browser.
+              {accountMode ? "Progress is synced to your account." : "Guest progress is saved in this browser."}
             </p>
             <Link to="/explore?view=progress" className="al-summary-link">
               View started courses →
@@ -610,18 +618,31 @@ function Landing({ progress }) {
 }
 export default function LearningApp() {
   const location = useLocation();
-  const [progress, setProgress] = useState(readProgress);
+  const [guestProgress, setGuestProgress] = useState(readProgress);
+  const {authUser,authStatus,accountProgress,accountError,completeLesson} = useAuth();
+  const accountMode = Boolean(authUser);
+  const accountLoading = authStatus === "loading";
+  const progress = accountMode ? accountProgress || {} : accountLoading ? {} : guestProgress;
+  const saveProgress = (course,index,choice) => accountMode
+    ? completeLesson(course.id,index,choice)
+    : setGuestProgress(previous=>markComplete(previous,course,index));
   const path = location.pathname.toLowerCase();
   const onlyStarted =
     new URLSearchParams(location.search).get("view") === "progress";
   return (
     <div className="al-app">
       <Header />
-      {path.startsWith("/learn/") ? (
+      {accountError && <p className="al-wrap al-auth-error" role="alert">{accountError}</p>}
+      {authStatus === "unavailable" && <p className="al-wrap al-muted">Account service unavailable. Guest lessons are still available; sign in again before saving account progress.</p>}
+      {accountLoading ? (
+        <main className="al-wrap al-page"><p role="status">Checking your account…</p></main>
+      ) : path.startsWith("/learn/") ? (
         <LessonPage
-          key={location.pathname + location.search}
+          key={location.pathname + location.search + (authUser?._id || ":guest")}
           progress={progress}
-          setProgress={setProgress}
+          saveProgress={saveProgress}
+          accountMode={accountMode}
+          accountLoading={accountLoading}
         />
       ) : path === "/explore" ? (
         <main>
@@ -633,8 +654,7 @@ export default function LearningApp() {
                 : "Explore your next skill."}
             </h1>
             <p className="al-subtitle">
-              Free starter lessons with knowledge checks and browser-local
-              progress.
+              Free starter lessons with knowledge checks. {accountMode ? "Your account progress syncs across devices." : "Guest progress stays on this browser."}
             </p>
           </div>
           {onlyStarted && (
@@ -659,7 +679,7 @@ export default function LearningApp() {
           <Assistant />
         </main>
       ) : (
-        <Landing progress={progress} />
+        <Landing progress={progress} accountMode={accountMode} />
       )}
       <footer className="al-footer">
         <div className="al-wrap">

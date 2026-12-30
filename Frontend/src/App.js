@@ -13,12 +13,12 @@ import CourseDetail from "./Component/CourseDetail";
 import Authentication from "./Component/authentication.jsx";
 
 function App() {
-  const { authUser } = useAuth();
+  const { authUser, authStatus } = useAuth();
   const { pathname } = useLocation();
   const learningRoute = ["/", "/home", "/explore", "/support"].includes(pathname.toLowerCase()) || pathname.toLowerCase().startsWith("/learn/");
   return (
     <>
-      {!learningRoute && <Authentication />}
+      {!learningRoute && !["/login","/signup","/forgetpassword"].includes(pathname.toLowerCase()) && <Authentication />}
       <Routes>
         <Route path="/" element={<LearningApp />} />
         <Route path="/Home" element={<LearningApp />} />
@@ -26,7 +26,7 @@ function App() {
         <Route path="/support" element={<LearningApp />} />
         <Route path="/learn/:id" element={<LearningApp />} />
         <Route path="/About" element={<About />} />
-        <Route path="/Courses" element={authUser ? <Courses /> : <Navigate to="/login" />} />
+        <Route path="/Courses" element={authStatus === "loading" ? <p role="status">Checking account…</p> : authUser ? <Courses /> : <Navigate to="/login" />} />
         <Route path="course/:id" element={<CourseDetail />} />
         <Route path="/Contact" element={<Contact />} />
         <Route path="/login" element={<LoginPage />} />

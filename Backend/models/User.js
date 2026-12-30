@@ -13,6 +13,9 @@ const userSchema = new mongoose.Schema({
     required: true,
     unique: true
   },
+  sessionDigest: { type: String, index: { unique: true, sparse: true } },
+  sessionExpiresAt: Date,
+  learningCompleted: { type: [String], default: [] },
   password: {
     type: String,
     required: true,

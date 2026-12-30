@@ -22,7 +22,7 @@ const ForgetPassword = () => {
     }
     setBusy(true);
     try {
-      const response = await fetch('https://educatsy-3rtz.onrender.com/api/user/change-password', {
+      const response = await fetch('/api/user/change-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, currentPassword, newPassword }),
@@ -44,20 +44,20 @@ const ForgetPassword = () => {
   };
 
   return (
-    <section className="d-flex flex-column align-items-center" style={{ margin: "5rem auto", padding: "1rem", maxWidth: "36rem" }}>
+    <section className="al-app al-auth-card al-password-card">
       <h1>Change your password</h1>
       <p>Forgot your password? Account recovery is currently unavailable. This form requires your current password.</p>
       <form onSubmit={handleChangePassword}>
         <label htmlFor="email">Email</label>
-        <input required className="form-control" type="email" id="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
+        <input required  type="email" id="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
         <label htmlFor="currentPassword">Current password</label>
-        <input required className="form-control" type="password" id="currentPassword" autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} />
+        <input required  type="password" id="currentPassword" autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} />
         <label htmlFor="newPassword">New password</label>
-        <input required minLength={12} className="form-control" type="password" id="newPassword" autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} />
+        <input required minLength={12}  type="password" id="newPassword" autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} />
         <label htmlFor="confirmPassword">Confirm new password</label>
-        <input required minLength={12} className="form-control" type="password" id="confirmPassword" autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} />
+        <input required minLength={12}  type="password" id="confirmPassword" autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} />
         {error && <div role="alert">{error}</div>}
-        <button className="btn btn-primary mt-3" type="submit" disabled={busy}>{busy ? "Changing…" : "Change password"}</button>
+        <button className="al-button" type="submit" disabled={busy}>{busy ? "Changing…" : "Change password"}</button>
       </form>
       <Link to="/login">Return to sign in</Link>
     </section>

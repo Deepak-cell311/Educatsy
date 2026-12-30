@@ -1,0 +1,96 @@
+"""Disposable local production build + real Mongo HTTP proxy only."""
+import http.server, http.client, threading, os, re, uuid
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+assert os.environ.get("AAROH_DISPOSABLE_TEST") == "yes"
+root=Path(__file__).resolve().parents[1]/"build"
+assert (root/"index.html").is_file()
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self,*a,**kw):super().__init__(*a,directory=str(root),**kw)
+    def relay(self):
+        conn=http.client.HTTPConnection("127.0.0.1",5000,timeout=15)
+        n=int(self.headers.get("Content-Length","0"))
+        assert n<17000
+        headers={k:v for k,v in self.headers.items() if k.lower() not in ("host","connection","accept-encoding")}
+        conn.request(self.command,self.path,self.rfile.read(n) if n else None,headers)
+        res=conn.getresponse();body=res.read()
+        self.send_response(res.status)
+        for k,v in res.getheaders():
+            if k.lower() not in ("content-length","transfer-encoding","connection","date","server"):self.send_header(k,v)
+        self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body);conn.close()
+    def do_GET(self):
+        if self.path.startswith("/api/"): return self.relay()
+        if re.fullmatch(r"/(?:home|explore|support|login|signup|Courses|forgetPassword|learn/[^/]+)(?:\?.*)?",self.path,re.I):self.path="/index.html"
+        return super().do_GET()
+    def do_POST(self):
+        if self.path.startswith("/api/"):return self.relay()
+        self.send_error(404)
+    def log_message(self,*args):pass
+s=http.server.ThreadingHTTPServer(("127.0.0.1",3000),Handler)
+threading.Thread(target=s.serve_forever,daemon=True).start()
+base="http://127.0.0.1:3000"
+out=Path(os.environ.get("QA_SCREENSHOTS","/tmp/aaroh-runtime/screens"));out.mkdir(exist_ok=True)
+password="Fictional-browser-passphrase12!"
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=os.environ["QA_CHROMIUM_PATH"],args=["--no-sandbox"])
+    for W,H in [(390,844),(1440,900)]:
+        email="qa-browser-"+uuid.uuid4().hex+"@example.invalid"
+        errors=[]
+        def context():
+            c=browser.new_context(viewport={"width":W,"height":H})
+            c.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else r.abort())
+            p=c.new_page();p.on("pageerror",lambda e:errors.append(str(e)))
+            return c,p
+        c,p=context()
+        def click_quiz(page,id,choice):
+            page.goto(base+"/learn/"+id)
+            page.get_by_role("button",name=choice,exact=True).click()
+            expect(page.get_by_role("button",name="Mark complete")).to_be_enabled()
+            page.get_by_role("button",name="Mark complete").click()
+            expect(page.get_by_role("button",name="Lesson completed ✓")).to_be_visible()
+        def signin(page):
+            page.goto(base+"/login");page.get_by_label("Email",exact=True).fill(email)
+            page.get_by_label("Password",exact=True).fill(password);page.get_by_role("button",name="Sign in",exact=True).click()
+            expect(page.get_by_role("heading",name="Your learning progress.")).to_be_visible()
+        p.goto(base);p.evaluate("localStorage.setItem('Users',JSON.stringify({_id:'forged',email:'forged@example.invalid',username:'Faked'}))")
+        p.goto(base+"/Courses")
+        expect(p.get_by_role("heading",name="Sign in")).to_be_visible()
+        assert p.evaluate("localStorage.getItem('Users')") is None
+        p.screenshot(path=str(out/f"signin-{W}.png"),full_page=True)
+        click_quiz(p,"linux-devops","pwd")
+        p.goto(base+"/signup")
+        expect(p.get_by_role("heading",name="Create your account")).to_be_visible()
+        p.screenshot(path=str(out/f"signup-{W}.png"),full_page=True)
+        p.get_by_label("Full name").fill("Fictional learner")
+        p.get_by_label("Email",exact=True).fill(email);p.get_by_label("Password",exact=True).fill(password)
+        p.get_by_role("button",name="Create account").click()
+        expect(p.get_by_text("Account created. Sign in to continue.")).to_be_visible()
+        signin(p)
+        expect(p.get_by_text("No started paths yet.",exact=False)).to_be_visible()
+        assert p.request.get(base+"/api/learning/session").json()["progress"]=={}
+        click_quiz(p,"data-foundations","Primary key")
+        assert p.request.get(base+"/api/learning/session").json()["progress"]=={"data-foundations-0":True}
+        assert all("session" not in k.lower() for k in p.evaluate("Object.keys(localStorage)"))
+        assert "aaroh_session_dev" not in p.evaluate("document.cookie")
+        p.reload();expect(p.get_by_role("button",name="Lesson completed ✓")).to_be_visible()
+        p.goto(base+"/explore?view=progress")
+        expect(p.get_by_text("SQL & Data Fundamentals")).to_be_visible()
+        expect(p.get_by_text("Linux & DevOps Foundations")).to_have_count(0)
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        p.screenshot(path=str(out/f"account-progress-{W}.png"),full_page=True)
+        c2,p2=context();signin(p2)
+        expect(p2.get_by_text("SQL & Data Fundamentals")).to_be_visible()
+        assert p.request.get(base+"/api/learning/session").status==401
+        assert p2.request.get(base+"/api/learning/session").json()["progress"]=={"data-foundations-0":True}
+        old=c2.cookies()
+        if W==390:p2.get_by_role("button",name="Open navigation").click()
+        p2.get_by_role("button",name="Sign out",exact=True).click()
+        expect(p2.get_by_role("heading",name="Sign in")).to_be_visible()
+        assert p2.request.get(base+"/api/learning/session").status==401
+        c2.add_cookies(old)
+        assert p2.request.get(base+"/api/learning/session").status==401
+        assert not errors,errors
+        print(f"PASS {W}x{H} real guest separation, signup/login, server progress, reload/new context, old token revocation, logout, no page errors",flush=True)
+        c.close();c2.close()
+    browser.close()
+s.shutdown()
