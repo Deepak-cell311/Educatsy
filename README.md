@@ -8,9 +8,7 @@ Educatsy is a powerful learning management system (LMS) web application built us
    **Training Project (DAMS 4th Semester)**
 
 - **Aashcharya Kumar Gupta**
-  <!-- - Roll Number: 22015002225 -->
 - **Desh Deepak Bajpai**
-  <!-- - Roll Number: 22015002269 -->
  
 ## Deployement
 
@@ -42,7 +40,7 @@ https://educatsy.vercel.app/
 
 - **Frontend:** React, Axios, React-dom, React-hook-form, React-hot-toast, React-router-dom, React-scripts, React-toastify, React-youtube, Web-vitals.
 
-- **Backend:** Node, Express, Axios, Bcrypt, Bcryptjs, Cors, Dotenv, Express-async-handler, Jsonwebtoken, Mongoose, Swagger-jsdoc, Swagger-ui-express, Concurrently, Nodemon, Yarn.
+- **Backend:** Node.js 24, Express 4, bcryptjs, CORS, dotenv, Mongoose 9 / MongoDB driver 7, Swagger, npm.
 
 
 ## AarohLearn beta: run locally
@@ -135,3 +133,11 @@ If you have any bug reports, feature requests, or suggestions, please open an is
 
 ### Video library and contact support (candidate)
 The existing video-course library now has truthful searchable metadata, a signed-in same-origin player route and intentional external playback. The demo contact form validates input, limits submissions and stores support messages without exposing PII in logs. No human response, payment or private media entitlement is promised. [API boundaries, test evidence, migration and rollout limits](docs/aarohlearn-video-support-qa.md).
+
+### Backend readiness and deployment (beta branch)
+
+The backend starts only after MongoDB connects and the existing schemas' collections/indexes are initialized. It exits non-zero on invalid configuration or failed startup. With a connected database, GET / retains the legacy success response. Use GET /livez for process liveness and GET /healthz for a real MongoDB ping (HTTP 200 ready or 503 unavailable, no-store). API calls during disconnection return a generic 503; database queries are not buffered for later replay. SIGTERM/SIGINT drains the server and disconnects MongoDB.
+
+Production configuration: set NODE_ENV=production, MONGO_URI as a secret, PORT from the host, HOST=0.0.0.0 and comma-separated exact HTTPS origins in FRONTEND_ORIGINS. Do not use the dev cookie flag in production. Never commit connection strings. The existing production origin remains allowed for backward compatibility. Do not reuse a live database for preview testing. See [deployment-readiness QA](docs/aarohlearn-deployment-readiness-qa.md) for security audit numbers, reproducible outage test, and the remaining launch gates.
+
+A non-root Node 24 backend Dockerfile is provided; use isolated test MongoDB and supply its URI at runtime (not during build). The Docker image has not been built or deployed in this check. The current CRA frontend remains a transitional toolchain with known unresolved advisories; do not describe the full product as vulnerability-free.

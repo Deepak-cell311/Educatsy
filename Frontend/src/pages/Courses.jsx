@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from "react";
-import {Link} from "react-router-dom";
+import {Link} from "react-router";
 import {Header} from "../learning/LearningApp";
 import {accountRequest} from "../services/account";
 import "../learning/legacy-learning.css";

@@ -19,6 +19,7 @@ jobs:
           persist-credentials: false
       - run: npm ci --ignore-scripts
       - run: npm test
+      - run: npm audit --audit-level=high
       - name: Disposable real MongoDB learning-account integration
         shell: bash
         run: |
@@ -46,6 +47,7 @@ jobs:
           done
           curl -fsS http://127.0.0.1:5000/ >/dev/null
           AAROH_DISPOSABLE_TEST=yes node --test tests/learning-real-mongo.integration.js
+          AAROH_DISPOSABLE_TEST=yes AAROH_QA_MONGOD="$D/bin/mongod" node --test tests/production-startup.integration.js
   frontend:
     runs-on: ubuntu-latest
     container:

@@ -150,7 +150,7 @@ import banner from '../assets/banner1.png';
 import gif1 from '../assets/Prize-simplicity.gif';
 import gif2 from '../assets/Help-Others.gif';
 import image1 from '../assets/image1.png';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 const About = () => {
   const navigate = useNavigate()

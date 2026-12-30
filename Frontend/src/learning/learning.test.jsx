@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { MemoryRouter, Routes, Route } from "react-router";
 import { AuthContext } from "../context/authprovider";
 import LearningApp from "./LearningApp";
 import { retrieveAnswer } from "./assistant";

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router";
 import { useAuth } from "../context/authprovider";
 import { courses } from "./catalog";
 import { retrieveAnswer } from "./assistant";

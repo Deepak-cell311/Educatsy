@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import App from './App';
 import { AuthContext } from './context/authprovider';
 jest.mock("axios", () => ({ get: jest.fn(), post: jest.fn() }));

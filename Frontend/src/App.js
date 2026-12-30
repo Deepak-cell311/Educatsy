@@ -1,5 +1,5 @@
 import React from "react";
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router";
 import LearningApp from "./learning/LearningApp";
 import Courses from "./pages/Courses";
 import About from "./pages/About";
