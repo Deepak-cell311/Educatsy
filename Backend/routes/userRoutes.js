@@ -1,5 +1,5 @@
 const express = require('express');
-const {signup, login, resetPassword} = require('../controllers/userController')
+const {signup, login, resetPassword, changePassword} = require('../controllers/userController')
 const router = express.Router();
 
 /**
@@ -58,6 +58,8 @@ router.post("/signup", signup);
  *     description: Error
  */
 router.post("/login", login);
-router.post('/reset-password', resetPassword)
+// Retired public recovery route; kept fail-closed for old clients.
+router.post('/reset-password', resetPassword);
+router.post('/change-password', changePassword);
 
 module.exports = router

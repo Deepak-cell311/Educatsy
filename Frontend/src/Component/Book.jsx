@@ -1,10 +1,9 @@
 import React, { useState } from 'react'
 import bookData from './Json/Book.json'
 import ClipLoader from 'react-spinners/ClipLoader'
-import { Link } from 'react-router-dom'
 
 const Book = () => {
-    const [loading, setLoading] = useState(false)
+    const loading = false
     const [showAllbooks, setShowAllbooks] = useState(false)
     console.log("bookData: ", bookData)
     const override = {

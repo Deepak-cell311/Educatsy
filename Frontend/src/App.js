@@ -1,12 +1,9 @@
 import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-import NavBar from "./Component/Navbar";
-import Footer from "./Component/Footer";
 import Home from "./pages/Home.jsx";
 import Courses from "./pages/Courses";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
-import ErrorPage from "./pages/404ErrorPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import { Toaster } from "react-hot-toast";
@@ -17,7 +14,6 @@ import Authentication from "./Component/authentication.jsx";
 
 function App() {
   const { authUser } = useAuth();
-  console.log("App component - authUser:", authUser); 
   return (
     <>
       <Authentication />
