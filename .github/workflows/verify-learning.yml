@@ -1,0 +1,73 @@
+name: Verify AarohLearn account and learning
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    container:
+      image: node:24.24.0-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f
+    defaults:
+      run:
+        working-directory: Backend
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm audit --audit-level=high
+      - name: Disposable real MongoDB learning-account integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          D="$(mktemp -d)"
+          curl -fsSL https://fastdl.mongodb.org/linux/mongodb-linux-x86_64-ubuntu2204-7.0.24.tgz -o "$D/mongo.tgz"
+          echo "5ca152e055704619fdc6dc693b003b416570bead3a990df09870e3ce00b3b981  $D/mongo.tgz" | sha256sum -c -
+          tar -xzf "$D/mongo.tgz" -C "$D" --strip-components=1
+          mkdir "$D/db"
+          "$D/bin/mongod" --dbpath "$D/db" --bind_ip 127.0.0.1 --port 27029 --nounixsocket --setParameter diagnosticDataCollectionEnabled=false --logpath "$D/mongo.log" &
+          M=$!
+          B=
+          trap 'if [ -n "$B" ]; then kill "$B" 2>/dev/null || true; wait "$B" 2>/dev/null || true; fi; kill "$M" 2>/dev/null || true; wait "$M" 2>/dev/null || true; rm -rf "$D"' EXIT
+          export MONGO_URI=mongodb://127.0.0.1:27029/aaroh_disposable_qa
+          for i in {1..30}; do
+            if node -e 'const s=require("node:net").connect(27029,"127.0.0.1");s.on("connect",()=>{s.destroy();process.exit(0)});s.on("error",()=>process.exit(1))'; then break; fi
+            sleep 1
+          done
+          "$D/bin/mongod" --version
+          HOST=127.0.0.1 PORT=5000 NODE_ENV=development AAROH_DEV_COOKIE=1 FRONTEND_ORIGINS=http://127.0.0.1:3000 node server.js >"$D/backend.log" 2>&1 &
+          B=$!
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:5000/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:5000/ >/dev/null
+          AAROH_DISPOSABLE_TEST=yes node --test tests/learning-real-mongo.integration.js
+          AAROH_DISPOSABLE_TEST=yes AAROH_QA_MONGOD="$D/bin/mongod" node --test tests/production-startup.integration.js
+  frontend:
+    runs-on: ubuntu-latest
+    container:
+      image: node:24.24.0-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run lint
+      - run: npm audit --audit-level=moderate
+      - name: Build and reject accidental environment exposure
+        shell: bash
+        run: |
+          VITE_QA_CANARY=aaroh-vite-canary-2b91 PAYMENT_SECRET=aaroh-secret-canary-2b91 npm run build
+          if grep -rF -e aaroh-vite-canary-2b91 -e aaroh-secret-canary-2b91 build; then
+            echo "Unexpected browser environment exposure"; exit 1
+          fi
+          test -s build/index.html

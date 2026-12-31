@@ -1,14 +1,13 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useAuth } from '../context/authprovider';
-import toast from 'react-hot-toast';
 
 const Authentication = () => {
     const { authUser, logout } = useAuth();
 
     const handleLogout = () => {
         logout();
-        toast.success("Logout successfully");
+
     };
     const navigate = useNavigate()
     const loginUser = () => {

@@ -42,7 +42,7 @@ const changePassword = async (req, res) => {
     // request before any write, instead of allowing a stale credential.
     const result = await User.updateOne(
       { _id: user._id, password: user.password },
-      { $set: { password: hash } },
+      { $set: { password: hash }, $unset: { sessionDigest: 1, sessionExpiresAt: 1 } },
     );
     if (result.modifiedCount !== 1) return invalidCredentials(res);
     return res.status(200).json({ message: "Password changed successfully" });

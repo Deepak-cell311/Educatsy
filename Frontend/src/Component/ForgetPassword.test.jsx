@@ -1,11 +1,9 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
-import { TextEncoder } from 'util';
+import { MemoryRouter } from 'react-router';
 import ForgetPassword from './ForgetPassword';
-global.TextEncoder = TextEncoder;
-beforeEach(() => { global.fetch = jest.fn(); });
-afterEach(() => { jest.restoreAllMocks(); });
+beforeEach(() => { vi.stubGlobal("fetch", vi.fn()); });
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 test('explains recovery is unavailable and masks all three password inputs', () => {
   render(<MemoryRouter><ForgetPassword /></MemoryRouter>);
