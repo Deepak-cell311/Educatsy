@@ -9,6 +9,6 @@ export default defineConfig({
     host: '127.0.0.1', port: 3000, strictPort: true,
     proxy: { '/api': { target: 'http://127.0.0.1:5000', changeOrigin: false } },
   },
-  build: { outDir: 'build', sourcemap: false },
+  build: { outDir: 'build', sourcemap: false, rollupOptions: { input: { main: 'index.html', demo: 'starter-demo.html' } } },
   test: { globals: true, environment: 'jsdom', setupFiles: ['./src/setupTests.js'] },
 });

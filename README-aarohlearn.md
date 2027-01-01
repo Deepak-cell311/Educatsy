@@ -160,3 +160,9 @@ Latest verified study tools checks: 8/8 legacy HTTP, 10/10 real HTTP/MongoDB,
 16/16 frontend Jest (34 total), strict production build, desktop/mobile guest and
 account browser flows all passed. See [study tools QA](docs/aarohlearn-study-tools-qa.md)
 for the exact scope, limitations and observed regression checks.
+
+### Standalone interactive starter demonstration
+
+Open `/starter-demo.html` from the built frontend (e.g. `cd Frontend && npm ci && npm run build && python -m http.server 3000 --bind 127.0.0.1 --directory build`, then `http://127.0.0.1:3000/starter-demo.html`). It includes all 3 original paths, 12 lessons, 3 simulated labs, targeted practice and local retrieval. No login or backend is required. Completion and assistant replies are temporary in-memory state, cleared on reload/reset; no guest/account progress is imported or modified. The assistant links only to internal lesson selections. This is an isolated showcase, not a replacement for signed-in LMS workflows. The existing PR preview is separate from the live site; deployment remains subject to the coordinated backend release gate.
+
+Run `cd Frontend && npm test && npm run lint && npm run build`. For browser isolation QA, use `python scripts/qa-starter-demo-local.py --build-dir build --chromium /path/to/chromium --screenshots /tmp/aaroh-demo-qa` (Python Playwright and compatible Chromium required). See [test details](docs/aarohlearn-isolated-starter-demo-qa.md).

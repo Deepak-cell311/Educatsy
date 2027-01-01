@@ -71,3 +71,6 @@ jobs:
             echo "Unexpected browser environment exposure"; exit 1
           fi
           test -s build/index.html
+          test -s build/starter-demo.html
+          grep -F "connect-src 'none'" build/starter-demo.html
+          grep -F "form-action 'none'" build/starter-demo.html

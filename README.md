@@ -147,3 +147,5 @@ A non-root Node 24 backend Dockerfile is provided; use isolated test MongoDB and
 ### Frontend toolchain
 
 The beta now uses Vite + Vitest instead of Create React App. The source HTML is `Frontend/index.html`; `npm run build` generates ignored `Frontend/build/` from source. The Vercel rewrites and port 3000 local start are preserved. See [toolchain migration and regression QA](docs/aarohlearn-vite-security-qa.md).
+
+- **Interactive starter demo:** the AarohLearn candidate includes `/starter-demo.html`, an independent frontend-only showcase with original learning paths and fictional labs; see [local setup and limitations](README-aarohlearn.md#standalone-interactive-starter-demonstration). It does not access or change learner accounts or production data.
