@@ -1,0 +1,83 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/learning/:path*",
+      "destination": "https://educatsy-3rtz.onrender.com/api/learning/:path*"
+    },
+    {
+      "source": "/api/user/:path*",
+      "destination": "https://educatsy-3rtz.onrender.com/api/user/:path*"
+    },
+    {
+      "source": "/api/catalog/:path*",
+      "destination": "https://educatsy-3rtz.onrender.com/api/catalog/:path*"
+    },
+    {
+      "source": "/api/catalog",
+      "destination": "https://educatsy-3rtz.onrender.com/api/catalog"
+    },
+    {
+      "source": "/api/form/:path*",
+      "destination": "https://educatsy-3rtz.onrender.com/api/form/:path*"
+    },
+    {
+      "source": "/contact",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/explore",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/support",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/learn/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/Home",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/home",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/Courses",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/courses",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/course/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/About",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/Contact",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/signup",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/forgetPassword",
+      "destination": "/index.html"
+    }
+  ],
+  "buildCommand": "npm run build",
+  "outputDirectory": "build",
+  "framework": "vite"
+}

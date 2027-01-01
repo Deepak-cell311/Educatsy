@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import banner from "../assets/banner.8a9f498b.webp";
 
 const Banner = () => {

@@ -5,21 +5,21 @@ const { getCourse, getCourseById} = require('../controllers/courseController')
 
 /**
  * @swagger
- * /api/:
+ * /api/course:
  *  get:
  *   summary: Courses
- *   description: Get all the available courses
+ *   description: Legacy compatibility catalogue (bounded; video references are historically public)
  *   responses:
  *    '200':
  *     description: Successful
- *    '500':
+ *    '503':
  *     description: Server Error
  */
 router.get('/', getCourse)
 
 /**
  * @swagger
- * /api/{id}:
+ * /api/course/{id}:
  *  get:
  *   summary: Course
  *   responses:
@@ -29,7 +29,7 @@ router.get('/', getCourse)
  *     description: Invalid course id format
  *    '404':
  *     description: Course not found
- *    '500':
+ *    '503':
  *     description: Server Error
  */
 router.get('/:id', getCourseById);
