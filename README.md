@@ -45,7 +45,7 @@ https://educatsy.vercel.app/
 
 ## AarohLearn beta: run locally
 
-The original Educatsy academic project is being extended as AarohLearn. This branch contains the learning hub, original free starter lessons, local retrieval assistant, practice simulations, secure account-backed progress, study preferences and saved lessons. The current production site is a separate release; this branch is not production-certified.
+The original Educatsy academic project is being extended as AarohLearn. This branch contains the learning hub, original free starter lessons, local retrieval assistant, practice simulations, lesson-specific targeted practice, secure account-backed progress, study preferences and saved lessons. The current production site is a separate release; this branch is not production-certified.
 
 Prerequisites: Node.js 24, npm, and a disposable local MongoDB 7 instance. Do not point development at an existing customer database. Clone your repository and switch to the beta branch:
 
@@ -74,6 +74,8 @@ npm start
 Visit http://127.0.0.1:3000. The loopback-only Vite development proxy forwards account endpoints locally. Use fictional test details. Sign up, sign in, complete a lesson, save a learning goal/time on My learning, and bookmark a lesson. Sign out and sign in again to see your account data. Guest mode never imports saved progress, preferences or bookmarks into accounts.
 
 The development cookie flag is only accepted on a non-production server bound to loopback. Production uses a Secure, HttpOnly, SameSite=Strict host-only cookie, requires HTTPS and explicit allowed frontend origins, and must use a separately configured database.
+
+If a knowledge check is answered incorrectly, the learner receives a hint and a separate optional scenario question for that specific lesson. All 12 original lessons include rule-based coaching. Practice is local and does not award progress, call AI services, or store attempts. See [targeted practice QA](docs/aarohlearn-targeted-practice-qa.md).
 
 See [study tools QA](docs/aarohlearn-study-tools-qa.md) and [saved study settings QA](docs/aarohlearn-saved-study-qa.md) for the test scripts, result scope and remaining deployment gates.
 

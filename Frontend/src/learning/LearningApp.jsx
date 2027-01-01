@@ -5,6 +5,7 @@ import { courses } from "./catalog";
 import { retrieveAnswer } from "./assistant";
 import { readProgress, completed, markComplete } from "./progress";
 import PracticeLab from "./PracticeLab";
+import ReviewCoach from "./ReviewCoach";
 import { goals, budgets, studyPlan, learningSummary } from "./studyPlan";
 import { readStudy, persistStudy, validPreferences, validBookmarks } from "./studyStorage";
 import "./learning.css";
@@ -479,9 +480,10 @@ function LessonPage({ progress, saveProgress, accountMode, accountLoading, bookm
               <p role="status">
                 {choice === lesson.answer
                   ? "Correct! " + lesson.why
-                  : "Not quite. Read the lesson and try again."}
+                  : "Not quite. Try the targeted practice below, then retry this check."}
               </p>
             )}
+            {choice !== null && choice !== lesson.answer && <ReviewCoach key={lesson.id} lessonId={lesson.id} />}
             <button
               className="al-button"
               disabled={choice !== lesson.answer || done || saving || accountLoading}

@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router";
 import { AuthContext } from "../context/authprovider";
 import LearningApp from "./LearningApp";
@@ -166,4 +166,32 @@ test("guest saves goal/time and bookmark and restores across remount", async ()=
   expect(screen.getByLabelText("Available minutes")).toHaveValue("30");
   const saved=screen.getByRole("heading",{name:"Saved lessons"}).parentElement;
   expect(saved.querySelector("a")).toHaveAttribute("href","/learn/linux-devops?lesson=1");
+});
+
+test("wrong answer opens lesson-specific practice without granting completion", () => {
+  open("/learn/linux-devops?lesson=2");
+  const mark = screen.getByRole("button", {name:"Mark complete"});
+  fireEvent.click(screen.getByRole("button", {name:"Full access", exact:true}));
+  const practice = screen.getByRole("region", {name:"Targeted practice"});
+  expect(practice).toHaveTextContent("middle digit describes the group");
+  fireEvent.click(within(practice).getByRole("button", {name:"Read and write"}));
+  expect(within(practice).getByRole("status")).toHaveTextContent("try this practice question again");
+  fireEvent.click(within(practice).getByRole("button", {name:"Read only"}));
+  expect(within(practice).getByRole("status")).toHaveTextContent("group digit is 4");
+  expect(mark).toBeDisabled();
+  expect(localStorage.getItem("aarohlearn-demo-progress-v1")).toBeNull();
+  fireEvent.click(screen.getByRole("button", {name:"Read and execute",exact:true}));
+  expect(mark).toBeEnabled();
+  expect(screen.queryByRole("region", {name:"Targeted practice"})).not.toBeInTheDocument();
+});
+
+test("practice state is cleared when switching lessons", () => {
+  open("/learn/linux-devops");
+  fireEvent.click(screen.getByRole("button", {name:"chmod",exact:true}));
+  fireEvent.click(within(screen.getByRole("region", {name:"Targeted practice"})).getByRole("button", {name:"Print working directory (pwd)"}));
+  fireEvent.click(screen.getByRole("button",{name:/Permissions$/}));
+  expect(screen.queryByRole("region", {name:"Targeted practice"})).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", {name:"Full access",exact:true}));
+  expect(screen.getByRole("region", {name:"Targeted practice"})).toHaveTextContent("mode 640");
+  expect(within(screen.getByRole("region", {name:"Targeted practice"})).queryByRole("status")).not.toBeInTheDocument();
 });

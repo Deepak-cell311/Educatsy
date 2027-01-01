@@ -86,6 +86,20 @@ with sync_playwright() as pw:
         assert p.request.get(base+"/api/learning/session").json()["progress"]=={}
         assert p.request.get(base+"/api/learning/session").json()["bookmarks"]==[]
         expect(p.get_by_label("Learning goal")).to_have_value("Any skill")
+        # Wrong answer offers separate practice; no lesson progress is saved by practice.
+        p.goto(base+"/learn/data-foundations")
+        p.get_by_role("button",name="An arbitrary label",exact=True).click()
+        coach=p.get_by_role("region",name="Targeted practice")
+        expect(coach).to_be_visible()
+        assert coach.locator("h4").evaluate("el=>parseFloat(getComputedStyle(el).fontSize)")>=16
+        coach.get_by_role("button",name="A comment",exact=True).click()
+        expect(coach.get_by_role("status")).to_contain_text("try this practice question again")
+        coach.get_by_role("button",name="A student ID primary key",exact=True).click()
+        expect(coach.get_by_role("status")).to_contain_text("regardless of duplicate names")
+        expect(p.get_by_role("button",name="Mark complete")).to_be_disabled()
+        assert p.request.get(base+"/api/learning/session").json()["progress"]=={}
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        p.screenshot(path=str(out/f"targeted-practice-{W}.png"),full_page=True)
         click_quiz(p,"data-foundations","Primary key")
         assert p.request.get(base+"/api/learning/session").json()["progress"]=={"data-foundations-0":True}
         p.goto(base+"/learn/data-foundations?lesson=4")

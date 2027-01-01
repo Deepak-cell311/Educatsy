@@ -1347,3 +1347,21 @@
 .al-study-plan > .al-button { margin: 0.5rem 0; }
 .al-study-plan ul.al-plan-list { display:block; margin:0; list-style:disc; font-size:14px; }
 .al-study-plan ul.al-plan-list li { list-style:disc; }
+
+/* Optional lesson-specific coaching, distinct from the graded check. */
+.al-review-coach {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #b7c9eb;
+  border-radius: 10px;
+  background: #eff4ff;
+  color: #142b56;
+}
+.al-review-coach h4 { margin: 12px 0; font-size: 16px; font-weight: 600; line-height: 1.4; }
+.al-review-coach p { overflow-wrap: anywhere; }
+.al-review-coach button { min-height: 44px; overflow-wrap: anywhere; }
+.al-quiz .al-review-coach button.al-review-selected {
+  border-color: #315db9;
+  background: #dce8ff;
+}
+.al-review-coach small { display: block; margin-top: 12px; color: #435677; }
