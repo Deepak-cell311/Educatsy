@@ -78,6 +78,29 @@ with sync_playwright() as p:
         expect(page.locator('.al-lab-table tbody tr')).to_have_count(2)
         overflow()
         page.screenshot(path=str(out/f'starter-sql-{width}.png'),full_page=True)
+        assessment=page.get_by_role('region',name='Check what you know')
+        assessment.get_by_role('button',name='Start assessment').click()
+        check=assessment.get_by_role('button',name='Check assessment')
+        expect(check).to_be_disabled()
+        answers=['reports/daily.csv','SIGTERM','A button','503 Service Unavailable','Unique learner primary key','Roll back the uncommitted changes']
+        for answer in answers[:-1]:
+            assessment.get_by_role('radio',name=answer,exact=True).check()
+        expect(check).to_be_disabled()
+        assessment.get_by_role('radio',name=answers[-1],exact=True).check()
+        expect(check).to_be_enabled()
+        check.click()
+        expect(assessment.get_by_text('Practice score: 5/6')).to_be_visible()
+        expect(page.get_by_text('1/12',exact=True)).to_be_visible()
+        overflow()
+        page.screenshot(path=str(out/f'assessment-{width}.png'),full_page=True)
+        assessment.get_by_role('button',name='Review Paths and files').click()
+        expect(page.get_by_role('heading',name='Paths and files',exact=True)).to_be_visible()
+        assert page.evaluate('document.activeElement.getAttribute("aria-label")')=='Selected starter lesson'
+        expect(assessment.get_by_text('Practice score: 5/6')).to_be_visible()
+        assessment.get_by_role('button',name='Try assessment again').click()
+        expect(assessment.get_by_text('0 of 6 answered')).to_be_visible()
+        expect(check).to_be_disabled()
+        assessment.get_by_role('radio',name='SIGTERM',exact=True).check()
         page.get_by_label('Ask a lesson question').fill('How do I change my password?')
         page.get_by_role('button',name='Ask',exact=True).click()
         expect(page.get_by_text('Demo help')).to_be_visible()
@@ -87,12 +110,14 @@ with sync_playwright() as p:
         assert page.evaluate('window.__networkAttempts')==[], 'network API attempted'
         page.get_by_role('button',name='Reset demo').click()
         expect(page.get_by_text('0/12',exact=True)).to_be_visible()
+        expect(assessment.get_by_role('button',name='Start assessment')).to_be_visible()
         page.reload()
         expect(page.get_by_text('0/12',exact=True)).to_be_visible()
+        expect(assessment.get_by_role('button',name='Start assessment')).to_be_visible()
         assert page.evaluate('window.__networkAttempts')==[]
         assert not prohibited,prohibited
         assert not errors,errors
-        print(f'{width}x{height}: PASS isolated static demo, 3 labs, coaching, completion/reset, assistant, no account/storage mutation/network attempts/page errors/overflow; {len(requests)} static requests')
+        print(f'{width}x{height}: PASS isolated static demo, 3 labs, coaching, completion/reset, assessment/review/reset, assistant, no account/storage mutation/network attempts/page errors/overflow; {len(requests)} static requests')
         ctx.close()
     browser.close()
 server.shutdown()

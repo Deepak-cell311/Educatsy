@@ -58,3 +58,55 @@ test("all three simulated labs are accessible with fictional data",()=>{
   fireEvent.change(screen.getByLabelText("Order"),{target:{value:"desc"}});
   expect(screen.getByText(/2 matching rows · Target query matched/)).toBeVisible();
 });
+test("six-question assessment checks completeness, gives source-specific review and resets without granting lesson credit",()=>{
+  const {unmount}=render(<StarterDemo/>);
+  const region=screen.getByRole("region",{name:"Check what you know"});
+  fireEvent.click(within(region).getByRole("button",{name:"Start assessment"}));
+  const check=within(region).getByRole("button",{name:"Check assessment"});
+  expect(check).toBeDisabled();
+  const choices=["reports/daily.csv","SIGTERM","A button","503 Service Unavailable","Unique learner primary key","Roll back the uncommitted changes"];
+  choices.slice(0,5).forEach(name=>fireEvent.click(within(region).getByRole("radio",{name,exact:true})));
+  expect(check).toBeDisabled();
+  fireEvent.click(within(region).getByRole("radio",{name:choices[5],exact:true}));
+  expect(check).toBeEnabled();
+  fireEvent.click(check);
+  expect(within(region).getByText("Practice score: 5/6")).toBeVisible();
+  expect(within(region).getByText("Correct answer:")).toBeVisible();
+  expect(screen.getByText("0/12")).toBeVisible();
+  fireEvent.click(within(region).getByRole("button",{name:"Review Paths and files"}));
+  expect(screen.getByRole("heading",{name:"Paths and files",exact:true})).toBeVisible();
+  expect(within(region).getByText("Practice score: 5/6")).toBeVisible();
+  fireEvent.click(within(region).getByRole("button",{name:"Try assessment again"}));
+  expect(within(region).getByText("0 of 6 answered")).toBeVisible();
+  expect(within(region).getByRole("button",{name:"Check assessment"})).toBeDisabled();
+  fireEvent.click(within(region).getByRole("radio",{name:"SIGTERM",exact:true}));
+  fireEvent.click(screen.getByRole("button",{name:"Reset demo"}));
+  expect(screen.getByRole("button",{name:"Start assessment"})).toBeVisible();
+  unmount();render(<StarterDemo/>);
+  expect(screen.getByRole("button",{name:"Start assessment"})).toBeVisible();
+});
+test("assessment references six unique, existing lessons and has an unambiguous answer for every scenario",async()=>{
+  const {demoAssessment}=await import("./demoAssessment");
+  const {courses}=await import("./catalog");
+  expect(new Set(demoAssessment.map(q=>q.id)).size).toBe(6);
+  expect(new Set(demoAssessment.map(q=>q.lessonId)).size).toBe(6);
+  for(const course of courses){
+    const questions=demoAssessment.filter(q=>q.courseId===course.id);
+    expect(questions).toHaveLength(2);
+    for(const q of questions){
+      expect(course.lessons.some(l=>l.id===q.lessonId)).toBe(true);
+      expect(q.options).toHaveLength(3);
+      expect(new Set(q.options).size).toBe(3);
+      expect(q.options[q.answer]).toBeTruthy();
+      expect(q.explanation.length).toBeGreaterThan(30);
+    }
+  }
+  render(<StarterDemo/>);
+  const region=screen.getByRole("region",{name:"Check what you know"});
+  fireEvent.click(within(region).getByRole("button",{name:"Start assessment"}));
+  demoAssessment.forEach(q=>fireEvent.click(within(region).getByRole("radio",{name:q.options[q.answer],exact:true})));
+  fireEvent.click(within(region).getByRole("button",{name:"Check assessment"}));
+  expect(within(region).getByText("Practice score: 6/6")).toBeVisible();
+  expect(within(region).queryByRole("button",{name:/^Review /})).not.toBeInTheDocument();
+  expect(screen.getByText("0/12")).toBeVisible();
+});
